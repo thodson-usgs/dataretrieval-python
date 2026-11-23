@@ -94,6 +94,7 @@ def _schema_properties(collection: str) -> set[str]:
         if name not in _NOT_FORWARDED and param.kind is not param.VAR_KEYWORD
     ],
 )
+@pytest.mark.usefixtures("bulk_off")
 def test_every_named_parameter_reaches_the_engine(monkeypatch, getter, parameter):
     """A getter passes each named parameter it accepts on to the OGC engine.
     Dropping one would return unfiltered rows."""
