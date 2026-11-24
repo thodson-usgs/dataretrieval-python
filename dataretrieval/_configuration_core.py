@@ -161,8 +161,8 @@ _ScopeKey = str | tuple[str, str]
 # Each entry pairs the raw value with the label naming where it came from, the
 # same shape the file source returns (:func:`_adapter_file_settings`). The
 # label is built while the configuration object is still available, the only
-# point where the *profile* is known. Once a value is in the frame, one from
-# ``WaterdataConfiguration.load("bulk")`` and one from
+# point where the *profile* is known -- by the time a value reaches the frame,
+# one from ``WaterdataConfiguration.load("overnight")`` and one from
 # ``WaterdataConfiguration(...)`` are indistinguishable.
 _Frame = Mapping[_ScopeKey, tuple[_SettingValue, str]]
 _scope: Ambient[tuple[_Frame, ...]] = Ambient("dataretrieval_configuration", ())
@@ -339,7 +339,7 @@ class BaseConfiguration:
         Parameters
         ----------
         profile : str
-            The name after the adapter, so ``[waterdata.bulk]`` is ``"bulk"``.
+            The name after the adapter, so ``[waterdata.overnight]`` is ``"overnight"``.
 
         Returns
         -------
@@ -369,11 +369,11 @@ class BaseConfiguration:
     def _provenance(self) -> str:
         """How :func:`show_configuration` reports a value this supplied.
 
-        The profile is named in the file's own notation, ``[waterdata.bulk]``,
-        so the report names the profile that set a value and the name can be
-        searched for in the file that defines it. A configuration written in
-        code has no profile, so it names its adapter alone; the package-wide one
-        narrows to nothing and names neither.
+        The profile is named in the file's own spelling -- ``[waterdata.overnight]``
+        -- so the report names the profile that set a value rather than only
+        the block, and the name can be searched for in the file that defines it.
+        A configuration written in code has no profile, so it names its adapter
+        alone; the package-wide one narrows to nothing and names neither.
         """
         if self.adapter is None:
             return "configure() block"
@@ -1000,7 +1000,7 @@ def _validate_raw(name: str, raw: str, label: str) -> None:
 def _named_profiles(parsed: _ParsedFile, adapter: str) -> dict[str, dict[str, Any]]:
     """The named profiles the file defines for *adapter*, by name.
 
-    A sub-table of an adapter's table is a named profile: ``[waterdata.bulk]``
+    A sub-table of an adapter's table is a named profile: ``[waterdata.overnight]``
     parses as a sub-table of ``[waterdata]``, and everything else in that table
     is a setting of the adapter's default profile. The two readers of that rule
     (selecting a profile and reporting which ones exist) share this one
@@ -1047,12 +1047,12 @@ def _named_profile(
     table = named[profile]
 
     # A profile is one flat set of settings for one adapter, so a table inside
-    # one is a shape the grammar does not define, most likely a file migrated
-    # from the retired ``[profiles.bulk.ngwmn]``, where a profile did contain
-    # per-service detail. Dropping it without an error would leave the author
-    # believing they had tuned something. Checked here, not when the file is
-    # parsed, so that a malformed profile for one adapter cannot fail another
-    # adapter's call (the same rule as for keys).
+    # one is a shape the grammar does not define -- most likely a file
+    # migrated from the retired ``[profiles.overnight.ngwmn]``, where a profile did
+    # contain per-service detail. Dropping it without an error would leave the author
+    # believing they had tuned something. Checked here rather than at parse
+    # time for the same reason keys are: a malformed profile for one adapter
+    # must not fail another adapter's call.
     nested = sorted(key for key, value in table.items() if isinstance(value, dict))
     if nested:
         raise ConfigurationError(
@@ -1280,12 +1280,12 @@ def _accepted_keys(
     out: dict[str, Any] = {}
     for key, value in table.items():
         if isinstance(value, dict):
-            # A named profile: ``[waterdata.bulk]`` parses as a sub-table of
-            # ``[waterdata]``. Unused until a caller selects it, so it is neither
-            # a setting here nor an error. Only an adapter's table can be passed
-            # here: the top level rejects unknown tables when it parses, and
-            # :func:`_named_profile` rejects a table inside a profile, so a
-            # sub-table here is always a profile.
+            # A named profile -- ``[waterdata.overnight]`` parses as a sub-table of
+            # ``[waterdata]``. Inert until a caller selects it, so it is
+            # neither a setting here nor an error. Only an adapter's table can
+            # be passed here: the top level rejects unknown tables when it parses,
+            # and :func:`_named_profile` refuses a table inside a profile, so a
+            # sub-table here is always a profile rather than deeper nesting.
             continue
         if key in BLOCK_ONLY_SETTINGS:
             # Rejected from the file wherever it appears. A file that
