@@ -12,7 +12,6 @@ rule and its measurements are recorded in ADR 0014.
 from __future__ import annotations
 
 import warnings
-from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -150,13 +149,9 @@ def _without_id(
     df, md = answer
     column = _OUTPUT_ID_BY_COLLECTION[collection]
     # ``properties`` may name it by the API's name, ``id``.
-    if {column, "id"} & set(_as_list(args.get("properties") or [])):
+    if {column, "id"} & set(args.get("properties") or []):
         return df, md
     return df.drop(columns=column, errors="ignore"), md
-
-
-def _as_list(value: str | Iterable[str]) -> list[str]:
-    return [value] if isinstance(value, str) else list(value)
 
 
 def _warn_without_pyarrow(query: Query) -> None:

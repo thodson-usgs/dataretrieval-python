@@ -11,6 +11,8 @@ Shared setup for the dataretrieval test suite.
 
 from __future__ import annotations
 
+import importlib.util
+
 import pytest
 
 import dataretrieval
@@ -77,3 +79,14 @@ def bulk_off():
 
     with dataretrieval.configure(WaterdataConfiguration(bulk="off")):
         yield
+
+
+@pytest.fixture
+def no_pyarrow(monkeypatch):
+    """Run the test as if pyarrow, which reads the Water Data files, were absent."""
+    find_spec = importlib.util.find_spec
+    monkeypatch.setattr(
+        importlib.util,
+        "find_spec",
+        lambda name, *a: None if name == "pyarrow" else find_spec(name, *a),
+    )

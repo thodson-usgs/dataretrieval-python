@@ -111,8 +111,6 @@ class _Layout:
     is a field here, so the steps below do not test the collection's name.
     """
 
-    #: The API's record id. The files do not contain it, so the result omits it.
-    id_column: str
     #: Row filters the collection's files and API both have a column for.
     row_filters: frozenset[str]
     #: ``time`` is a calendar date in the files, a timestamp otherwise.
@@ -127,16 +125,10 @@ class _Layout:
     #: daily change query is faster and a continuous one far slower (ADR 0014).
     bounds_changes: bool
 
-    @property
-    def accepted(self) -> frozenset[str]:
-        """Every argument the files route accepts for the collection."""
-        return _ACCEPTED | self.row_filters
-
 
 _ROW_FILTERS = _STABLE_FILTERS | _CHANGEABLE_FILTERS
 _LAYOUTS = {
     "daily": _Layout(
-        id_column=_OUTPUT_ID_BY_COLLECTION["daily"],
         # ``daily`` has no ``method_category`` column.
         row_filters=_ROW_FILTERS - {"method_category"},
         dated=True,
@@ -145,7 +137,6 @@ _LAYOUTS = {
         bounds_changes=False,
     ),
     "continuous": _Layout(
-        id_column=_OUTPUT_ID_BY_COLLECTION["continuous"],
         row_filters=_ROW_FILTERS,
         dated=False,
         has_historical=True,
@@ -157,7 +148,7 @@ _LAYOUTS = {
 
 def accepts(collection: str) -> frozenset[str]:
     """Every request argument the files route can answer for ``collection``."""
-    return _LAYOUTS[collection].accepted
+    return _ACCEPTED | _LAYOUTS[collection].row_filters
 
 
 @dataclass(frozen=True)
@@ -272,6 +263,11 @@ class _Snapshot:
         return found
 
 
+def has_pyarrow() -> bool:
+    """Whether pyarrow, which reads the files, is installed."""
+    return importlib.util.find_spec("pyarrow") is not None
+
+
 def read(query: Query) -> tuple[pd.DataFrame, BaseMetadata]:
     """Return ``(df, md)`` for ``query`` from the files plus the API.
 
@@ -285,16 +281,6 @@ def read(query: Query) -> tuple[pd.DataFrame, BaseMetadata]:
             "Reading the published files needs pyarrow, which is not installed. "
             f"Install it with {INSTALL_PYARROW}."
         )
-    return _get_bulk(query)
-
-
-def has_pyarrow() -> bool:
-    """Whether pyarrow, which reads the files, is installed."""
-    return importlib.util.find_spec("pyarrow") is not None
-
-
-def _get_bulk(query: Query) -> tuple[pd.DataFrame, BaseMetadata]:
-    """Return ``(df, md)`` for ``query`` from the files plus the API."""
     items, searched = _search(query)
     files = _plan(items, skip_historical=not query.needs_historical)
     points = _points(items)
@@ -747,7 +733,7 @@ def _merge(
     for column, values in query.filters(_CHANGEABLE_FILTERS).items():
         keep &= combined[column].isin(values)
     combined = combined[keep]
-    api = api.drop(columns=query.layout.id_column, errors="ignore")
+    api = api.drop(columns=_OUTPUT_ID_BY_COLLECTION[query.collection], errors="ignore")
     combined = combined.reindex(columns=api.columns)
     if not api.empty:
         combined = _match_types(combined, api)

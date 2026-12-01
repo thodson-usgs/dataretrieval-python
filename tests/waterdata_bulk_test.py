@@ -605,13 +605,8 @@ def test_a_bulk_getter_takes_the_arguments_the_files_route_accepts(collection):
     assert names == _retrieval.accepts(collection)
 
 
-def test_without_pyarrow_a_bulk_getter_raises_before_any_request(monkeypatch, ogc):
-    find_spec = _retrieval.importlib.util.find_spec
-    monkeypatch.setattr(
-        _retrieval.importlib.util,
-        "find_spec",
-        lambda name, *a: None if name == "pyarrow" else find_spec(name, *a),
-    )
+@pytest.mark.usefixtures("no_pyarrow")
+def test_without_pyarrow_a_bulk_getter_raises_before_any_request(ogc):
     with pytest.raises(ImportError, match=r"dataretrieval\[pyarrow\]"):
         bulk.get_daily("USGS-01")
     assert ogc.queries == []

@@ -6,8 +6,6 @@ The files route itself is tested through the bulk getters in
 matters is which path each query takes and the columns it returns.
 """
 
-import importlib.util
-
 import pandas as pd
 import pytest
 
@@ -17,12 +15,6 @@ from dataretrieval.waterdata import WaterdataConfiguration, _routing
 from dataretrieval.waterdata.utils import _get_args
 
 AUTO = WaterdataConfiguration(bulk="auto")
-OFF = WaterdataConfiguration(bulk="off")
-
-
-def _api_frame():
-    """One API row, with the record id the files do not contain."""
-    return pd.DataFrame({"time_series_id": ["a"], "value": [1.0], "daily_id": ["u"]})
 
 
 _HUNDRED = [f"USGS-{i:02d}" for i in range(100)]
@@ -152,11 +144,12 @@ def _route_recorder(monkeypatch):
     """Record which path each call takes; the API responds with an id column."""
     sent = []
 
-    def api(args, collection, max_rows=None):
+    def get_ogc_data(args, collection, max_rows=None):
         sent.append("api")
-        return _api_frame()
+        frame = {"time_series_id": ["a"], "value": [1.0], "daily_id": ["u"]}
+        return pd.DataFrame(frame), "md"
 
-    monkeypatch.setattr(_routing, "get_ogc_data", lambda *a, **k: (api(*a, **k), "md"))
+    monkeypatch.setattr(_routing, "get_ogc_data", get_ogc_data)
     monkeypatch.setattr(
         _routing, "read", lambda query: sent.append("files") or (None, None)
     )
@@ -198,23 +191,15 @@ def test_auto_keeps_the_id_that_properties_names(monkeypatch, name):
     assert "daily_id" in df.columns
 
 
+@pytest.mark.usefixtures("bulk_off")
 def test_off_pages_the_api_for_a_large_query(monkeypatch):
     sent = _route_recorder(monkeypatch)
-    with dataretrieval.configure(OFF):
-        df, _ = waterdata.get_daily(monitoring_location_id=_HUNDRED)
+    df, _ = waterdata.get_daily(monitoring_location_id=_HUNDRED)
     assert sent == ["api"]
     assert "daily_id" in df.columns
 
 
-def _without_pyarrow(monkeypatch):
-    find_spec = importlib.util.find_spec
-    monkeypatch.setattr(
-        importlib.util,
-        "find_spec",
-        lambda name, *a: None if name == "pyarrow" else find_spec(name, *a),
-    )
-
-
+@pytest.mark.usefixtures("no_pyarrow")
 @pytest.mark.parametrize("time", ["2000-01-01/..", "../2026-01-01"])
 def test_without_pyarrow_a_time_only_the_files_answer_raises_before_any_request(
     monkeypatch, time
@@ -222,15 +207,14 @@ def test_without_pyarrow_a_time_only_the_files_answer_raises_before_any_request(
     """The API rejects a continuous time over 1,100 days or with an open start,
     so paging it instead would end in HTTP 400 with no remedy."""
     sent = _route_recorder(monkeypatch)
-    _without_pyarrow(monkeypatch)
     with dataretrieval.configure(AUTO), pytest.raises(ValueError, match="pyarrow"):
         waterdata.get_continuous(monitoring_location_id="USGS-01", time=time)
     assert sent == []
 
 
+@pytest.mark.usefixtures("no_pyarrow")
 def test_without_pyarrow_the_files_path_pages_the_api_and_warns(monkeypatch):
     sent = _route_recorder(monkeypatch)
-    _without_pyarrow(monkeypatch)
     with (
         dataretrieval.configure(AUTO),
         pytest.warns(UserWarning, match=r"dataretrieval\[pyarrow\]") as caught,

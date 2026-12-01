@@ -77,9 +77,9 @@ getters do and hand them to its two entry points: ``parse``, which makes a
 ``waterdata.bulk`` from importing the router or the API getters, so the
 package can be released without them. Nothing in ``_retrieval`` is public,
 so its plan, merge, and file handling can change without a deprecation. What
-differs between ``daily`` and ``continuous`` (the id column, the accepted
-filters, a date or a timestamp ``time``, the ``historical`` file, the API's
-limit on ``time``) is one table in that module, and the terms of the row
+differs between ``daily`` and ``continuous`` (the accepted filters, a date or
+a timestamp ``time``, the ``historical`` file, the API's limit on ``time``)
+is one table in that module, and the terms of the row
 estimate are one table in the router. Both collections return each
 location's point, which the file rows take from its catalog item.
 
