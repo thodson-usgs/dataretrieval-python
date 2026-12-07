@@ -1745,13 +1745,13 @@ def test_get_reference_table_with_query(httpx_mock):
 
 
 def test_get_daily_max_rows_is_excluded_from_request_and_forwarded():
-    # ``max_rows`` is a client-side pagination cap, not an OGC query parameter — the
-    # server never sees it. So a getter must keep it out of the request ``args`` (which
-    # become query params) and instead forward it to ``get_ogc_data`` as the keyword
-    # that sets the cap. This pins that connection; the cap mechanism itself (stop
-    # following ``next`` once the cap is met, then truncate the combined frame to
-    # exactly N) is covered without a network round-trip by the ``_row_cap`` /
-    # ``_finalize_ogc`` tests in tests/waterdata_utils_test.py.
+    # ``max_rows`` is a client-side pagination cap and is never sent to the server,
+    # so a getter must keep it out of the request ``args`` (which become query params)
+    # and forward it to ``get_ogc_data`` as the keyword that sets the cap. This
+    # pins that connection; the cap mechanism itself (stop following ``next`` once
+    # the cap is met, then truncate the combined frame to exactly N) is covered
+    # without a network round-trip by the ``_row_cap`` / ``_finalize_ogc`` tests in
+    # tests/waterdata_utils_test.py.
     with mock.patch("dataretrieval.waterdata._routing.get_ogc_data") as fake:
         fake.return_value = (pd.DataFrame(), mock.MagicMock(spec=[]))
         get_daily(

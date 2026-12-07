@@ -334,7 +334,7 @@ def get_ogc_data(
 
     if dialect is None:
         dialect = DEFAULT_DIALECT
-    # Post-processing receives the user-facing names, not the wire-format ones.
+    # Post-processing receives the user-facing names, not the names sent to the API.
     properties = args.get("properties")
     convert_type = args.get("convert_type", False)
     args = _wire_args(args, collection, output_id)
@@ -419,8 +419,8 @@ def get_ogc_data(
     run = chunking.multi_value_chunked(build_request=build_request, adapter=adapter)(
         fetch
     )
-    # No progress block here: the executor that emits the events owns the line
-    # (see :meth:`~dataretrieval.transport.fanout.FanOut.resume`).
+    # No progress block here: the executor that emits the events manages the progress
+    # line (see :meth:`~dataretrieval.transport.fanout.FanOut.resume`).
     return run(args, finalize=finalize, chunks=chunks)
 
 

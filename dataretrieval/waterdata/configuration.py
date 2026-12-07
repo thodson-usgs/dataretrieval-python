@@ -68,8 +68,8 @@ class WaterdataConfiguration(
     concurrency : int or str, optional
         Maximum number of chunks fetched concurrently, or ``"unbounded"``.
     parallel_chunks : int, optional
-        Baseline fan-out for multi-value queries. Each sub-request spends
-        rate-limit quota, so raise it only for pulls you know are large.
+        Baseline fan-out for multi-value queries. Each chunk counts
+        against the rate limit, so raise it only for pulls you know are large.
     bulk : {"off", "auto"}, optional
         Whether :func:`~dataretrieval.waterdata.get_daily` and
         :func:`~dataretrieval.waterdata.get_continuous` read a query's history
@@ -88,9 +88,9 @@ class WaterdataConfiguration(
 
     # The settings this service reads, named by the groups they come from:
     # every adapter's retry settings, a redirectable base, a versioned API,
-    # published files a query can read in bulk, and
-    # -- because Water Data queries divide along a URL byte budget and are
-    # executed concurrently -- both fan-out settings. Each group declares the
+    # published files a query can read in bulk, and, because Water Data queries
+    # divide along a URL byte budget and run concurrently, both fan-out
+    # settings. Each group declares the
     # setting itself once, in :mod:`dataretrieval.configuration`, which also
     # defines its grammar and its coercion.
     adapter: ClassVar[str] = "waterdata"

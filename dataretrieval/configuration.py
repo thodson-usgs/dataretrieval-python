@@ -420,8 +420,8 @@ def _show_adapter_overrides(
     value a call will use among rows that change nothing.
 
     Each row names its origin exactly, which for a selected profile is the
-    profile: ``configure() block [waterdata.overnight]`` rather than a bare block,
-    so the report names *which* profile supplied the value.
+    profile: ``configure() block [waterdata.overnight]``, so the report names *which*
+    profile supplied the value.
 
     An adapter this process has not imported has no vocabulary to resolve
     against, so it is skipped here and named by
@@ -486,11 +486,11 @@ def _overrides_for_adapter(
 def _show_profiles(out: TextIO, parsed: _ParsedFile) -> None:
     """Print the named profiles the file defines, selected or not.
 
-    A named profile does nothing until a caller selects it, and that is what
-    readers of a configuration file misunderstand: adding
-    ``[waterdata.overnight]`` changes no run on its own. A report that mentioned a
-    profile only when one had been selected would leave the profile's
-    lack of effect unexplained -- the file would appear to be ignored.
+    A named profile does nothing until a caller selects it, and readers of a
+    configuration file misunderstand this: adding ``[waterdata.overnight]`` changes no
+    run on its own. A report that mentioned a profile only when one had been
+    selected would leave the profile's lack of effect unexplained, and the file
+    would appear to be ignored.
 
     Names come from the parsed file, so an unimported adapter's profiles are
     listed too. Interpreting such a profile needs the import, but its name is a

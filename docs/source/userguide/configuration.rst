@@ -158,7 +158,7 @@ Where settings come from
 Highest precedence first:
 
 1. A configuration passed to an active ``dataretrieval.configure(...)`` block.
-2. A named profile you selected in that block —
+2. A named profile you selected in that block, such as
    ``WaterdataConfiguration.load("overnight")``.
 3. The environment variable for that setting.
 4. The adapter's default profile in the configuration file: the
@@ -334,8 +334,8 @@ is that adapter's **default profile**, always in effect as above, while a
    concurrency = "unbounded" # only when selected
    parallel_chunks = 8
 
-So one file can hold an overnight profile beside a low-rate daytime one,
-and name as many of each as an adapter has uses for.
+So one file can contain an overnight profile beside a low-rate daytime one,
+and define as many profiles as an adapter needs.
 
 A named profile contains only the settings that differ: everything it does not
 name still comes from the adapter's default profile, the package-wide keys, and
@@ -348,11 +348,10 @@ to settings you did not ask for. What comes back has no effect until you pass it
 ``configure``; that is what puts a selected profile above the environment,
 since selecting one is something your code did.
 
-A profile holds settings and nothing else: ``[waterdata.overnight-pull.ngwmn]`` is
-not a Water Data profile containing NGWMN detail, and selecting it raises
-rather than ignoring the nested table. Two adapters means two profiles,
-selected in the same block, as in :ref:`the example above
-<configuration-one-block>`.
+A profile contains only settings, so ``[waterdata.overnight-pull.ngwmn]`` is not a
+Water Data profile containing NGWMN detail, and selecting it raises. Two
+adapters means two profiles, selected in the same block, as in
+:ref:`the example above <configuration-one-block>`.
 
 
 A ``configure`` block
@@ -430,8 +429,8 @@ Checking what is in effect
 --------------------------
 
 ``show_configuration()`` reports each setting's effective value and where it came
-from. It never prints the key itself. The report below is what a file holding a
-key, a package-wide ``concurrency``, an ``[ngwmn]`` table and a
+from. It never prints the key itself. The report below is what a file
+containing a key, a package-wide ``concurrency``, an ``[ngwmn]`` table and a
 ``[waterdata.overnight]`` profile produces, with ``API_USGS_RETRIES`` exported and
 the ``bulk`` profile selected for the block:
 
@@ -463,8 +462,8 @@ the ``bulk`` profile selected for the block:
 
 Each line names the exact origin, including which table inside the file, which
 is usually enough to find why a call is still using an old key. A value that
-came from a profile names the profile — ``configure() block
-[waterdata.overnight]``, not only "a block" — so a report taken from inside a
+came from a profile names the profile (``configure() block
+[waterdata.overnight]``), so a report taken from inside a
 ``with`` block says which selection produced it. Only settings
 overridden for an adapter get a row in the second section; the adapter
 inherits everything else from the rows above it.

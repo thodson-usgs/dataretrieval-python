@@ -48,7 +48,7 @@ _DOCUMENTED = (
     "time-series-metadata",
 )
 
-#: Parameters the getter reads itself rather than sending as a filter.
+#: Parameters the getter reads itself, so no filter is sent for them.
 #: The ``bulk`` setting selects the retrieval path; see waterdata_routing_test.
 _NOT_FORWARDED = {"max_rows"}
 

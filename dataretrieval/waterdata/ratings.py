@@ -298,9 +298,9 @@ def _download_all(
     The public result is a dict keyed by feature id, so the fetch closure
     accumulates it; the executor's combined frame is not the return shape and
     is discarded. Both outcomes return to the executor a body-less
-    :func:`inert_response` -- a skip so the item counts as complete (a later
-    ``resume()`` continues past it rather than re-attempting), a success so
-    the run does not hold every downloaded file in memory while keeping the
+    :func:`inert_response`: a skip so the item counts as complete (a later
+    ``resume()`` continues past it), a success so
+    the run does not retain every downloaded file in memory while keeping the
     response's status and quota headers for aggregation.
     """
     out: dict[str, pd.DataFrame] = {}
