@@ -146,7 +146,7 @@ Settings
        collections. See :ref:`configuration-api-version`.
    * - ``bulk``
      - ``"auto"``
-     - *(none — code or file)*
+     - *(none; code or file)*
      - Whether Water Data's ``get_daily`` and ``get_continuous`` read history
        from the nightly Parquet files: ``"off"`` or ``"auto"``. See
        :ref:`configuration-bulk`.

@@ -15,7 +15,7 @@ written by a nightly job and indexed by the Water Data STAC catalog
 (https://waterdata.usgs.gov/blog/api-faster-access/). ``continuous`` has two
 files per location, ``historical`` and ``current``. ``historical`` ends 150
 days before the night it was last written, and ``current`` starts at the
-next value, so ``current`` holds 150 days or more. On 2026-11-23, every
+next value, so ``current`` contains 150 days or more. On 2026-11-23, every
 ``current`` file sampled had been written that night, and ``historical``
 files had been written on dates from 2026-10-26 to that night.
 
@@ -25,7 +25,7 @@ took a few seconds. But a file is a snapshot. It is usually a day behind the
 API, and WDFN says it can be a week behind, so a caller reading only files
 misses the newest values and every revision since the snapshot.
 
-The files carry what is needed to close that gap. Every record has the same
+The files contain what is needed to close that gap. Every record has the same
 ``last_modified`` as in the API, and the overlapping records were identical in
 value and approval status when compared. A record changed after the file was
 written therefore has a larger ``last_modified`` than any record in the file,
@@ -34,14 +34,14 @@ and an OGC query can select exactly those changes.
 Two facts constrain the result's shape. ``daily_id`` and ``continuous_id`` are
 random version-4 UUIDs (checked against hashes of ``time_series_id`` and
 ``time``). They are stable, and each resolves as the record's item in the OGC
-API, but they hold no data and the files omit them, so a row read from a file
-cannot carry one. And a ``last_modified`` query sees changes but not removals.
+API, but they contain no data and the files omit them, so a row read from a file
+cannot contain one. And a ``last_modified`` query returns changes but not removals.
 
 Decision
 --------
 
 **Add bulk getters that always read the files.** A public package,
-``waterdata.bulk``, has ``get_daily`` and ``get_continuous``. Each answers every
+``waterdata.bulk``, has ``get_daily`` and ``get_continuous``. Each serves every
 query from the files plus the API's changes, and its signature lists only the
 arguments the files can answer: ``monitoring_location_id``, required because
 the files are published per location; ``time``; the filters below; and
@@ -57,22 +57,22 @@ adapter gains a ``bulk`` setting (ADR 0011), ``"off"`` or ``"auto"``, set with
 configuration file. Under ``"auto"``, a router sends a large query the files
 can answer to the bulk getters' files route, and every other query to the
 API. ``get_daily`` and ``get_continuous`` keep their signatures. The default
-is ``"auto"``, which lands in a major release because it removes the record
+is ``"auto"``, which is released in a major version because it removes the record
 id from most ``get_daily`` and ``get_continuous`` results. ``"off"`` keeps
 the API path and the record id.
 
 The choice is a setting because it changes how a query runs, not what it
-asks for, like ``parallel_chunks`` and ``api_version``. A keyword would add
+requests, like ``parallel_chunks`` and ``api_version``. A keyword would add
 a parameter to two signatures that most callers should never set: with
 ``"auto"`` as the default, the router decides. A caller who wants the files
 for every query calls the bulk getters, so the setting has no mode for that.
-Like ``api_version``, it has no environment variable (ADR 0011 refuses one
+Like ``api_version``, it has no environment variable (ADR 0011 rejects one
 for adapter-only settings).
 
 **The files route is private to** ``waterdata.bulk``, in
 ``bulk/_retrieval.py``. The bulk getters build their arguments as the API
 getters do and hand them to its two entry points: ``parse``, which makes a
-``Query``, and ``read``, which answers it. The router,
+``Query``, and ``read``, which returns its result. The router,
 ``waterdata/_routing.py``, calls the same two. An import contract keeps
 ``waterdata.bulk`` from importing the router or the API getters, so the
 package can be released without them. Nothing in ``_retrieval`` is public,
@@ -114,7 +114,7 @@ remaining quota may be that key's.
    in its files. Read it from the row-group statistics, and floor it to the
    day as a margin. For ``continuous``, take the ``current`` file's.
    Because ``T`` comes from the file, the path does not assume how far the
-   files are behind. ``historical`` holds only old records, so its newest
+   files are behind. ``historical`` contains only old records, so its newest
    change can be months older than the night it was written, and a
    ``current`` file older than its ``historical`` (a cached copy) lacks the
    changes since its own snapshot. This rule depends on ``historical``
@@ -126,7 +126,7 @@ remaining quota may be that key's.
    ``monitoring_location_id IN (...) AND last_modified >= T``,
    plus one clause asking for the whole query for any location without a
    usable file. Where a location's ``current`` file starts more than 12
-   hours after its ``historical`` file ends, one more clause asks for every
+   hours after its ``historical`` file ends, one more clause requests every
    record between them. Two files written on different nights leave that
    span in neither, and its records have not changed, so no change clause
    returns them. A gage that recorded nothing there costs an empty answer.
@@ -144,14 +144,14 @@ remaining quota may be that key's.
 5. Concatenate, and keep the API's version of every ``(time_series_id,
    time)`` present in both.
 
-The ``continuous`` collection refuses a ``time`` argument with an open start
+The ``continuous`` collection rejects a ``time`` argument with an open start
 or a span over 1,100 days (HTTP 400), whatever the filter. It accepts a query
 with no ``time``, and a filter can compare ``time`` itself. So when the
 query's ``time`` is over the limit, step 4 sends none, and every clause
-carries the bounds as comparisons instead.
+includes the bounds as comparisons instead.
 
 A ``daily`` change query sends no ``time`` at all, and only the clause for
-locations without a file carries the bounds. With the query's window, the API
+locations without a file includes the bounds. With the query's window, the API
 took up to 9 s cold to answer a change query that returned few rows; without
 it, 2 to 6 s. The rows outside the window are dropped before step 5, which
 would otherwise keep them. Measured cold on 2026-11-24, each run on
@@ -164,10 +164,10 @@ years). ``continuous`` keeps its window: without one, its change query took
 Steps 4 and 5 are the downloads' ``finalize`` hook, so resuming an
 interruption (``exc.call.resume()``) returns the whole result. Whichever step
 was interrupted, ``exc.call`` is the downloads, and ``exc.partial_frame``
-holds the rows of the files read so far, raw as on the API path: the
+contains the rows of the files read so far, raw as on the API path: the
 snapshot's values, before the merge and the ``approval_status`` and
 ``method_category`` filters. A file that
-answers 404 is treated as missing and its location gets the whole query; any
+returns 404 is treated as missing and its location gets the whole query; any
 other error on a file is raised.
 
 .. figure:: 0014-cloud-optimized-architecture.png
@@ -191,7 +191,7 @@ other error on a file is raised.
    step 4 splits the change query into at most 8 requests. Every request goes
    to the same load balancer, which routes it by path. The plan shows
    locations 1 to 4, 49, and 50, and its column widths follow the time axis;
-   the new column holds a few days, so it is drawn as wide as its label. The
+   the new column covers a few days, so it is drawn as wide as its label. The
    figure's source is ``0014-cloud-optimized-architecture.tex`` in this
    directory.
 
@@ -206,7 +206,7 @@ would be returned for ``approval_status="Provisional"``. The change query
 would never fetch the Approved version, so nothing would replace it.
 
 **A bulk getter rejects what the files cannot answer before any request.**
-Its signature holds only the arguments the files route accepts, and a test
+Its signature lists only the arguments the files route accepts, and a test
 pins the two together. An empty ``monitoring_location_id`` or a duration in
 ``time`` raises ``ValueError``.
 
@@ -257,7 +257,7 @@ install command, before any request. A query the setting sends to the files
 pages the API instead and emits a ``UserWarning`` that names the install
 command. A setting can come from a shared configuration file, and a missing
 optional dependency should not turn a working call into a failure. The exception is a
-``continuous`` ``time`` the API refuses (over 1,100 days, or an open start):
+``continuous`` ``time`` the API rejects (over 1,100 days, or an open start):
 only the files can answer it, so it raises ``ValueError`` naming the install
 command and the shorter ``time`` before any request.
 
@@ -303,14 +303,14 @@ Consequences
   unset. Catalog searches use the files' key, as WDFN suggested, so the only
   request this path sends under ``api_key`` is the change query. The cost:
   once the files' key has made 4,000 requests in an hour, the catalog's
-  ceiling, the next query's search is refused, before any download. Like
+  ceiling, the next query's search is rejected, before any download. Like
   ``api_key``, it is package-wide and no adapter setting (ADR 0010).
 - ``get_ratings``, ``bulk.get_urls``, and the files route share one catalog
-  search, ``waterdata.catalog.search``, which alone knows the edge's URL
+  search, ``waterdata.catalog.search``, which alone enforces the edge's URL
   limit. It is a module of ``waterdata`` beside ``bulk``, because
   ``get_ratings`` searches the catalog too.
 - The configuration guide used ``bulk`` as its example profile name
-  (``[waterdata.bulk]``) from v1.3.0. TOML refuses a key and a table with
+  (``[waterdata.bulk]``) from v1.3.0. TOML rejects a key and a table with
   one name, so a file with that profile cannot also set ``bulk`` in its
   ``[waterdata]`` table; it can still set it inside the profile or in code.
   The guide's example is now ``overnight``, so a new reader does not copy
@@ -325,7 +325,7 @@ Alternatives considered:
 - **The setting alone, with an** ``"always"`` **mode** that read the files for
   every query and raised ``ValueError`` for one they could not answer, as
   first implemented. Its getters' signatures listed every API argument, most
-  of which it refused, and it put a mode into the configuration file that
+  of which it rejected, and it put a mode into the configuration file that
   turns a working call into a failure.
 - **Getters named** ``get_bulk_daily`` **and** ``get_bulk_continuous`` **in**
   ``waterdata``. A package lets the bulk getters keep the API getters' names,
@@ -335,7 +335,7 @@ Alternatives considered:
   both signatures, and it makes a script opt in call by call instead of
   once in the configuration file.
 - **A ``source=`` keyword.** *Source* is a core term (ADR 0013), naming where
-  a setting's value came from, and one spelling binds identifiers too.
+  a setting's value came from, and its one name applies to identifiers too.
 - **An Iceberg or DuckLake catalog over the files, built outside USGS.** The
   files are rewritten in place each night, so a catalog's per-file statistics
   go stale. In a test, a filtered Iceberg scan of a rewritten file returned
@@ -383,7 +383,7 @@ Compliance
   reader would rely on: rows sorted by ``time`` in row groups of 50,000, and
   UTC ``last_modified``. Nothing in the current read path depends on it.
 - ``tests/configuration_test.py`` pins the setting: ``"auto"`` by default,
-  read from code and the ``[waterdata]`` table, validated, and refused from
+  read from code and the ``[waterdata]`` table, validated, and rejected from
   the environment. It also pins ``files_api_key``: sent only under
   ``/stac-files/`` and ``/stac/``, never to another host, and ``api_key``
   when unset.

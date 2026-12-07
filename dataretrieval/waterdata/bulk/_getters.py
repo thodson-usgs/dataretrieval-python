@@ -63,7 +63,7 @@ def get_daily(
         ``"Approved"`` or ``"Provisional"``. Applied after the changes are
         merged, because a record can be approved after its file was written.
     unit_of_measure : string or iterable of strings, optional
-        Units of measurement, as the API spells them (e.g. ``"ft^3/s"``).
+        Units of measurement, as the API writes them (e.g. ``"ft^3/s"``).
     time : string or list of two, optional
         The dates to return: a single date, an interval (``"start/end"``,
         optionally half-bounded with ``..``), or a list of two values with
@@ -170,7 +170,7 @@ def get_continuous(
         ``"Approved"`` or ``"Provisional"``. Applied after the changes are
         merged, because a record can be approved after its file was written.
     unit_of_measure : string or iterable of strings, optional
-        Units of measurement, as the API spells them (e.g. ``"ft^3/s"``).
+        Units of measurement, as the API writes them (e.g. ``"ft^3/s"``).
     method_category : string or iterable of strings, optional
         The RLMS method category code for the method in effect over each
         value's interval: ``"STNRD"``, ``"LMTUS"``, ``"EXPER"``, or

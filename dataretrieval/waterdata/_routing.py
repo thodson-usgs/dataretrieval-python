@@ -1,9 +1,9 @@
-"""Which path answers a ``get_daily`` or ``get_continuous`` query.
+"""Which path returns the result of a ``get_daily`` or ``get_continuous`` query.
 
 The Water Data ``bulk`` setting (``WaterdataConfiguration(bulk=...)``)
 chooses. ``"off"`` pages the API. ``"auto"``, the default, estimates the rows
 the API would page through, without a request, and sends a large query the
-files can answer to the files route of :mod:`dataretrieval.waterdata.bulk`,
+files can serve to the files route of :mod:`dataretrieval.waterdata.bulk`,
 which :func:`~dataretrieval.waterdata.bulk.get_daily` and
 :func:`~dataretrieval.waterdata.bulk.get_continuous` use for every query. The
 rule and its measurements are recorded in ADR 0014.
@@ -80,9 +80,9 @@ def get_data(
     setting sends the query there, the API alone otherwise. ``args`` are the
     getter's request arguments, as built by ``_get_args``.
 
-    Under ``"auto"``, every answer has the same columns whichever path
-    answered it: the record id, which the files do not carry, is left out of
-    an API answer too, unless ``properties`` names it. Without pyarrow, a
+    Under ``"auto"``, every result has the same columns whichever path
+    returned it: the record id, which the files do not contain, is left out of
+    an API result too, unless ``properties`` names it. Without pyarrow, a
     query for the files pages the API, with a warning.
     """
     if configuration.bulk(adapter="waterdata") == "off":
@@ -99,7 +99,7 @@ def get_data(
 def _files_query(
     args: dict[str, Any], collection: str, max_rows: int | None
 ) -> Query | None:
-    """``args`` as a query the files can answer, ``None`` if only the API can."""
+    """``args`` as a query the files can serve, ``None`` if only the API can."""
     if max_rows is not None or args.get("convert_type") is False:
         return None
     if set(args) - accepts(collection) - {"convert_type"}:
@@ -162,8 +162,8 @@ def _as_list(value: str | Iterable[str]) -> list[str]:
 def _warn_without_pyarrow(query: Query) -> None:
     """Warn that a query for the files pages the API instead.
 
-    Raises ``ValueError`` before any request for a ``time`` the API refuses,
-    which only the files can answer.
+    Raises ``ValueError`` before any request for a ``time`` the API rejects,
+    which only the files can serve.
     """
     install = f"Install it with {INSTALL_PYARROW}"
     if not query.time_fits_api:

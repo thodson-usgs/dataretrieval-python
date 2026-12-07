@@ -21,7 +21,7 @@ OFF = WaterdataConfiguration(bulk="off")
 
 
 def _api_frame():
-    """One API row, with the record id the files do not carry."""
+    """One API row, with the record id the files do not contain."""
     return pd.DataFrame({"time_series_id": ["a"], "value": [1.0], "daily_id": ["u"]})
 
 
@@ -120,7 +120,7 @@ _HUNDRED = [f"USGS-{i:02d}" for i in range(100)]
             None,
             False,
         ),
-        # Large, but only the API path honors these.
+        # Large, but only the API path applies these.
         (
             "daily",
             {"monitoring_location_id": _HUNDRED, "filter": "value > 1"},
@@ -149,7 +149,7 @@ def test_auto_routes_by_eligibility_and_size(collection, kwargs, max_rows, expec
 
 
 def _route_recorder(monkeypatch):
-    """Record which path each call takes; the API answers with an id column."""
+    """Record which path each call takes; the API responds with an id column."""
     sent = []
 
     def api(args, collection, max_rows=None):
@@ -219,7 +219,7 @@ def _without_pyarrow(monkeypatch):
 def test_without_pyarrow_a_time_only_the_files_answer_raises_before_any_request(
     monkeypatch, time
 ):
-    """The API refuses a continuous time over 1,100 days or with an open start,
+    """The API rejects a continuous time over 1,100 days or with an open start,
     so paging it instead would end in HTTP 400 with no remedy."""
     sent = _route_recorder(monkeypatch)
     _without_pyarrow(monkeypatch)

@@ -72,7 +72,7 @@ def get_urls(
     lack the newest observations and every revision since.
 
     ``daily`` has one file per monitoring location, with asset ``"data"``.
-    ``continuous`` splits each location in two: ``"current"`` holds about the
+    ``continuous`` splits each location in two: ``"current"`` contains about the
     last 150 days and ``"historical"`` everything older. A location may have
     only one of them.
 

@@ -163,7 +163,7 @@ def test_ratings_search_is_scoped_to_the_ratings_collection(httpx_mock):
 
 
 # --- URL-length chunking -------------------------------------------------
-# The catalog edge answers HTTP 403 to a search URL over 2,094 characters.
+# The catalog edge responds with HTTP 403 to a search URL over 2,094 characters.
 
 EDGE_LIMIT = 2094
 
