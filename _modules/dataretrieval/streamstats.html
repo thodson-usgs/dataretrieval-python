@@ -1,0 +1,399 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dataretrieval.streamstats &mdash; dataretrieval 0.1.dev1+gb221e0a31 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=f50d245b"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            dataretrieval
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../meta/installing.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../userguide/index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../examples/index.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../meta/contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../meta/license.html">License and Disclaimer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">API reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">dataretrieval</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">dataretrieval.streamstats</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for dataretrieval.streamstats</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Wrapper for the StreamStats API (`streamstats documentation`_).</span>
+
+<span class="sd">.. _streamstats documentation: https://streamstats.usgs.gov/streamstatsservices/#/</span>
+
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">cast</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">httpx2</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval</span><span class="w"> </span><span class="kn">import</span> <span class="n">configuration</span> <span class="k">as</span> <span class="n">_configuration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval._querying</span><span class="w"> </span><span class="kn">import</span> <span class="n">_get_with_retry</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval.configuration</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">BaseConfiguration</span><span class="p">,</span>
+    <span class="n">_Redirectable</span><span class="p">,</span>
+    <span class="n">_register</span><span class="p">,</span>
+    <span class="n">_Retrying</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval.transport.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPX_DEFAULTS</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"StreamstatsConfiguration"</span><span class="p">,</span>
+    <span class="s2">"Watershed"</span><span class="p">,</span>
+    <span class="s2">"download_workspace"</span><span class="p">,</span>
+    <span class="s2">"get_sample_watershed"</span><span class="p">,</span>
+    <span class="s2">"get_watershed"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="n">STREAMSTATS_URL</span> <span class="o">=</span> <span class="s2">"https://streamstats.usgs.gov/streamstatsservices"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_service_base</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The StreamStats base this call targets: a block's redirect, or its own.</span>
+
+<span class="sd">    Both endpoints below are built on this, so a</span>
+<span class="sd">    ``StreamstatsConfiguration(base_url=...)`` redirects the whole service</span>
+<span class="sd">    (ADR 0011).</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">_configuration</span><span class="o">.</span><span class="n">base_url</span><span class="p">(</span><span class="n">adapter</span><span class="o">=</span><span class="s2">"streamstats"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">STREAMSTATS_URL</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="download_workspace">
+<a class="viewcode-back" href="../../reference/streamstats.html#dataretrieval.streamstats.download_workspace">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">download_workspace</span><span class="p">(</span><span class="n">workspaceID</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">httpx2</span><span class="o">.</span><span class="n">Response</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Download a StreamStats workspace.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    workspaceID: string</span>
+<span class="sd">        Service workspace received from a watershed result.</span>
+
+<span class="sd">    format: string</span>
+<span class="sd">        Format of the download. The default returns an ESRI geodatabase</span>
+<span class="sd">        zipfile; 'SHAPE' returns a zip file containing shape format.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    r: geodatabase or shapefiles</span>
+<span class="sd">        A zip file containing the workspace contents, in either a</span>
+<span class="sd">        geodatabase or shape files.</span>
+
+<span class="sd">    """</span>
+    <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"workspaceID"</span><span class="p">:</span> <span class="n">workspaceID</span><span class="p">,</span> <span class="s2">"format"</span><span class="p">:</span> <span class="nb">format</span><span class="p">}</span>
+    <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_service_base</span><span class="p">()</span><span class="si">}</span><span class="s2">/download"</span>
+
+    <span class="n">r</span> <span class="o">=</span> <span class="n">_get_with_retry</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span> <span class="n">adapter</span><span class="o">=</span><span class="s2">"streamstats"</span><span class="p">,</span> <span class="o">**</span><span class="n">HTTPX_DEFAULTS</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">r</span></div>
+
+    <span class="c1"># data = r.raw.read()</span>
+
+    <span class="c1"># with open(filepath, 'wb') as f:</span>
+    <span class="c1">#    f.write(data)</span>
+
+    <span class="c1"># return</span>
+
+
+<div class="viewcode-block" id="get_sample_watershed">
+<a class="viewcode-back" href="../../reference/streamstats.html#dataretrieval.streamstats.get_sample_watershed">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_sample_watershed</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Watershed</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Get a watershed object for a sample location in NY.</span>
+
+<span class="sd">    Calls :obj:`dataretrieval.streamstats.get_watershed` with the parameters</span>
+<span class="sd">    'NY', -74.524, and 43.939, and returns the resulting watershed object.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    Watershed: :obj:`dataretrieval.streamstats.Watershed`</span>
+<span class="sd">        Custom object that contains the watershed information as extracted</span>
+<span class="sd">        from the StreamStats JSON object.</span>
+
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">cast</span><span class="p">(</span>
+        <span class="s2">"Watershed"</span><span class="p">,</span>
+        <span class="n">get_watershed</span><span class="p">(</span><span class="s2">"NY"</span><span class="p">,</span> <span class="o">-</span><span class="mf">74.524</span><span class="p">,</span> <span class="mf">43.939</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"object"</span><span class="p">),</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_watershed">
+<a class="viewcode-back" href="../../reference/streamstats.html#dataretrieval.streamstats.get_watershed">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_watershed</span><span class="p">(</span>
+    <span class="n">rcode</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">xlocation</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">ylocation</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">crs</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="mi">4326</span><span class="p">,</span>
+    <span class="n">includeparameters</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">includeflowtypes</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">includefeatures</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">simplify</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"geojson"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">httpx2</span><span class="o">.</span><span class="n">Response</span> <span class="o">|</span> <span class="n">Watershed</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Get a watershed object for a location.</span>
+
+<span class="sd">    **StreamStats documentation:**</span>
+<span class="sd">    Returns a watershed object. The request configuration will determine the</span>
+<span class="sd">    overall request response. However, all returns will return a watershed</span>
+<span class="sd">    object with at least the workspaceid. The workspace id is the id to the</span>
+<span class="sd">    service workspace where files are stored, and can be used for further</span>
+<span class="sd">    processing such as for downloads and flow statistic computations.</span>
+
+<span class="sd">    See: https://streamstats.usgs.gov/streamstatsservices/#/ for more</span>
+<span class="sd">    information.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    rcode: string</span>
+<span class="sd">        StreamStats 2-3 character code that identifies the Study Area:</span>
+<span class="sd">        either a State or a Regional Study.</span>
+<span class="sd">    xlocation: float</span>
+<span class="sd">        X location of the most downstream point of desired study area.</span>
+<span class="sd">    ylocation: float</span>
+<span class="sd">        Y location of the most downstream point of desired study area.</span>
+<span class="sd">    crs: integer, string, optional</span>
+<span class="sd">        EPSG spatial reference code. Default is 4326.</span>
+<span class="sd">    includeparameters: bool, optional</span>
+<span class="sd">        Whether to include parameters in the response.</span>
+<span class="sd">    includeflowtypes: bool, string, optional</span>
+<span class="sd">        Comma-separated list of region flow types to compute, with the default</span>
+<span class="sd">        being True. Not yet implemented.</span>
+<span class="sd">    includefeatures: list, optional</span>
+<span class="sd">        Comma-separated list of features to include in the response.</span>
+<span class="sd">    simplify: bool, optional</span>
+<span class="sd">        Whether to simplify the returned result.</span>
+<span class="sd">    format: string, optional</span>
+<span class="sd">        Controls the return type, default is 'geojson'. 'geojson' returns</span>
+<span class="sd">        the raw ``httpx2.Response``; 'object' parses the response into a</span>
+<span class="sd">        :obj:`dataretrieval.streamstats.Watershed`. 'shape' is not</span>
+<span class="sd">        implemented and raises ``NotImplementedError``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    r: ``httpx2.Response`` or :obj:`dataretrieval.streamstats.Watershed`</span>
+<span class="sd">        The raw response when ``format='geojson'`` (the default), or a</span>
+<span class="sd">        custom ``Watershed`` object containing the watershed information</span>
+<span class="sd">        extracted from the StreamStats JSON when ``format='object'``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    NotImplementedError</span>
+<span class="sd">        If ``format='shape'``, which is not yet implemented.</span>
+
+<span class="sd">    """</span>
+    <span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"rcode"</span><span class="p">:</span> <span class="n">rcode</span><span class="p">,</span>
+        <span class="s2">"xlocation"</span><span class="p">:</span> <span class="n">xlocation</span><span class="p">,</span>
+        <span class="s2">"ylocation"</span><span class="p">:</span> <span class="n">ylocation</span><span class="p">,</span>
+        <span class="s2">"crs"</span><span class="p">:</span> <span class="n">crs</span><span class="p">,</span>
+        <span class="s2">"includeparameters"</span><span class="p">:</span> <span class="n">includeparameters</span><span class="p">,</span>
+        <span class="s2">"includeflowtypes"</span><span class="p">:</span> <span class="n">includeflowtypes</span><span class="p">,</span>
+        <span class="s2">"includefeatures"</span><span class="p">:</span> <span class="n">includefeatures</span><span class="p">,</span>
+        <span class="s2">"simplify"</span><span class="p">:</span> <span class="n">simplify</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_service_base</span><span class="p">()</span><span class="si">}</span><span class="s2">/watershed.geojson"</span>
+
+    <span class="n">r</span> <span class="o">=</span> <span class="n">_get_with_retry</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span> <span class="n">adapter</span><span class="o">=</span><span class="s2">"streamstats"</span><span class="p">,</span> <span class="o">**</span><span class="n">HTTPX_DEFAULTS</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">format</span> <span class="o">==</span> <span class="s2">"geojson"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">r</span>
+
+    <span class="k">if</span> <span class="nb">format</span> <span class="o">==</span> <span class="s2">"shape"</span><span class="p">:</span>
+        <span class="c1"># Returning a shapefile/Fiona object isn't implemented; raise</span>
+        <span class="c1"># instead of falling through to a Watershed.</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+            <span class="s2">"format='shape' is not implemented. Use format='geojson' "</span>
+            <span class="s2">"(default) for the raw response, or format='object' for a "</span>
+            <span class="s2">"parsed Watershed."</span>
+        <span class="p">)</span>
+
+    <span class="c1"># format == "object" (and any other value): parse into a Watershed.</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Watershed</span><span class="o">.</span><span class="n">from_streamstats_json</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="Watershed">
+<a class="viewcode-back" href="../../reference/streamstats.html#dataretrieval.streamstats.Watershed">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Watershed</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Parsed StreamStats watershed result.</span>
+
+<span class="sd">    Stores the delineated watershed features, the computed basin</span>
+<span class="sd">    parameters, and the service ``workspaceID`` extracted from a</span>
+<span class="sd">    StreamStats watershed response. Build one from an already-fetched</span>
+<span class="sd">    payload with :meth:`from_streamstats_json`, or construct directly</span>
+<span class="sd">    from a location to fetch and parse in a single step.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    watershed_point : dict</span>
+<span class="sd">        GeoJSON feature for the delineation (pour) point.</span>
+<span class="sd">    watershed_polygon : dict</span>
+<span class="sd">        GeoJSON feature for the delineated basin polygon.</span>
+<span class="sd">    parameters : list</span>
+<span class="sd">        Basin characteristics returned by the service.</span>
+<span class="sd">    _workspaceID : str</span>
+<span class="sd">        Service workspace id, usable with</span>
+<span class="sd">        :obj:`dataretrieval.streamstats.download_workspace`.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="Watershed.__init__">
+<a class="viewcode-back" href="../../reference/streamstats.html#dataretrieval.streamstats.Watershed.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rcode</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">xlocation</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">ylocation</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Delineate the watershed at ``(xlocation, ylocation)``.</span>
+
+<span class="sd">        Parses the response onto this instance.</span>
+<span class="sd">        """</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span>
+            <span class="s2">"httpx2.Response"</span><span class="p">,</span>
+            <span class="n">get_watershed</span><span class="p">(</span><span class="n">rcode</span><span class="p">,</span> <span class="n">xlocation</span><span class="p">,</span> <span class="n">ylocation</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"geojson"</span><span class="p">),</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_populate</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="Watershed.from_streamstats_json">
+<a class="viewcode-back" href="../../reference/streamstats.html#dataretrieval.streamstats.Watershed.from_streamstats_json">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_streamstats_json</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">streamstats_json</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Watershed</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Create a :class:`Watershed` from a parsed StreamStats JSON payload.</span>
+
+<span class="sd">        No new request is issued. Builds a new instance (via ``__new__``, so</span>
+<span class="sd">        the network-fetching ``__init__`` is bypassed) and populates it; each</span>
+<span class="sd">        call returns an independent object.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_populate</span><span class="p">(</span><span class="n">streamstats_json</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span></div>
+
+
+<div class="viewcode-block" id="Watershed._populate">
+<a class="viewcode-back" href="../../reference/streamstats.html#dataretrieval.streamstats.Watershed._populate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_populate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">streamstats_json</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Extract watershed fields from ``streamstats_json`` onto this instance."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">watershed_point</span> <span class="o">=</span> <span class="n">streamstats_json</span><span class="p">[</span><span class="s2">"featurecollection"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">"feature"</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">watershed_polygon</span> <span class="o">=</span> <span class="n">streamstats_json</span><span class="p">[</span><span class="s2">"featurecollection"</span><span class="p">][</span><span class="mi">1</span><span class="p">][</span><span class="s2">"feature"</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parameters</span> <span class="o">=</span> <span class="n">streamstats_json</span><span class="p">[</span><span class="s2">"parameters"</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_workspaceID</span> <span class="o">=</span> <span class="n">streamstats_json</span><span class="p">[</span><span class="s2">"workspaceID"</span><span class="p">]</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="StreamstatsConfiguration">
+<a class="viewcode-back" href="../../reference/streamstats.html#dataretrieval.streamstats.StreamstatsConfiguration">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">StreamstatsConfiguration</span><span class="p">(</span><span class="n">_Redirectable</span><span class="p">,</span> <span class="n">_Retrying</span><span class="p">,</span> <span class="n">BaseConfiguration</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Settings for StreamStats calls alone.</span>
+
+<span class="sd">    No fan-out settings: a StreamStats query is served by a single</span>
+<span class="sd">    request.</span>
+
+<span class="sd">    Declared here, in the module that reads it (ADR 0011).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    retries : int, optional</span>
+<span class="sd">        Retries attempted after a transient failure; ``0`` disables retrying.</span>
+<span class="sd">    stall_timeout : float, optional</span>
+<span class="sd">        Seconds a call may go without receiving any data before retrying</span>
+<span class="sd">        stops.</span>
+<span class="sd">    base_url : str, optional</span>
+<span class="sd">        Services base to send StreamStats requests to, replacing</span>
+<span class="sd">        ``STREAMSTATS_URL``. Both endpoints are built on it. Code only:</span>
+<span class="sd">        the file and the environment reject it.</span>
+<span class="sd">    """</span>
+
+    <span class="n">adapter</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"streamstats"</span></div>
+
+
+
+<span class="n">_register</span><span class="p">(</span><span class="n">StreamstatsConfiguration</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

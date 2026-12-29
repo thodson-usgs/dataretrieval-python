@@ -1,0 +1,1453 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USGS dataretrieval Python Package Groundwater-Level get_field_measurements() Examples &mdash; dataretrieval 0.1.dev1+gb221e0a31 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f50d245b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="USGS dataretrieval Python Package Surface-Water get_field_measurements() Examples" href="USGS_WaterData_Measurements_Examples.html" />
+    <link rel="prev" title="USGS dataretrieval Python Package get_daily() Examples" href="USGS_WaterData_DailyValues_Examples.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            dataretrieval
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../meta/installing.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../userguide/index.html">User Guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Examples</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#introduction-to-the-waterdata-module-of-dataretrieval">Introduction to the <code class="docutils literal notranslate"><span class="pre">waterdata</span></code> module of <code class="docutils literal notranslate"><span class="pre">dataretrieval</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#usgs-water-data-api-vignettes">USGS Water Data API vignettes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#simple-uses-of-the-dataretrieval-package">Simple uses of the <code class="docutils literal notranslate"><span class="pre">dataretrieval</span></code> package</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#example-notebooks-from-hydroshare">Example Notebooks from Hydroshare</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_DailyValues_Examples.html">USGS dataretrieval Python Package <code class="docutils literal notranslate"><span class="pre">get_daily()</span></code> Examples</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">USGS dataretrieval Python Package Groundwater-Level <code class="docutils literal notranslate"><span class="pre">get_field_measurements()</span></code> Examples</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#Install-the-Package">Install the Package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Basic-Usage">Basic Usage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Interpreting-the-Result">Interpreting the Result</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Additional-Examples">Additional Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_Measurements_Examples.html">USGS dataretrieval Python Package Surface-Water <code class="docutils literal notranslate"><span class="pre">get_field_measurements()</span></code> Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_ParameterCodes_Examples.html">USGS dataretrieval Python Package <code class="docutils literal notranslate"><span class="pre">get_reference_table()</span></code> Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_Peaks_Examples.html">USGS dataretrieval Python Package Peak Streamflow Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_Ratings_Examples.html">USGS dataretrieval Python Package Rating Curve Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_SiteInfo_Examples.html">USGS dataretrieval Python Package <code class="docutils literal notranslate"><span class="pre">get_monitoring_locations()</span></code> Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_SiteInventory_Examples.html">USGS dataretrieval Python Package <code class="docutils literal notranslate"><span class="pre">get_monitoring_locations()</span></code> Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_Statistics_Examples.html">USGS dataretrieval Python Package Statistics Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_UnitValues_Examples.html">USGS dataretrieval Python Package <code class="docutils literal notranslate"><span class="pre">get_continuous()</span></code> Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_Samples_Examples.html">USGS dataretrieval Python Package <code class="docutils literal notranslate"><span class="pre">get_samples()</span></code> Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_NLDI_Examples.html">USGS dataretrieval Python Package NLDI Data Access Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_NWDC_WaterUse_Examples.html">USGS dataretrieval Python Package Water-Use Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#using-dataretrieval-to-obtain-national-trends-in-peak-annual-streamflow">Using <code class="docutils literal notranslate"><span class="pre">dataretrieval</span></code> to obtain national trends in peak annual streamflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#duplicating-the-r-dataretrieval-vignettes-functionality">Duplicating the R <code class="docutils literal notranslate"><span class="pre">dataRetrieval</span></code> vignettes functionality</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meta/contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meta/license.html">License and Disclaimer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">API reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">dataretrieval</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Examples</a></li>
+      <li class="breadcrumb-item active">USGS dataretrieval Python Package Groundwater-Level <code class="docutils literal notranslate"><span class="pre">get_field_measurements()</span></code> Examples</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/examples/USGS_WaterData_GroundwaterLevels_Examples.nblink.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="USGS-dataretrieval-Python-Package-Groundwater-Level-get_field_measurements()-Examples">
+<h1>USGS dataretrieval Python Package Groundwater-Level <code class="docutils literal notranslate"><span class="pre">get_field_measurements()</span></code> Examples<a class="headerlink" href="#USGS-dataretrieval-Python-Package-Groundwater-Level-get_field_measurements()-Examples" title="Link to this heading"></a></h1>
+<p>This notebook provides examples of using the Python dataretrieval package to retrieve groundwater level field measurements for a United States Geological Survey (USGS) monitoring location. The dataretrieval package provides a collection of functions to get data from the USGS Water Data API and other online sources of hydrology and water quality data.</p>
+<section id="Install-the-Package">
+<h2>Install the Package<a class="headerlink" href="#Install-the-Package" title="Link to this heading"></a></h2>
+<p>Use the following code to install the package if it doesn’t exist already within your Jupyter Python environment.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">!</span>pip<span class="w"> </span>install<span class="w"> </span>dataretrieval
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Requirement already satisfied: dataretrieval in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (0.1.dev1+gb221e0a31)
+Requirement already satisfied: httpx2 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from dataretrieval) (2.18.4)
+Requirement already satisfied: pandas&lt;4.0.0,&gt;=3.0.0 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from dataretrieval) (3.1.2)
+Requirement already satisfied: anyio&gt;=4.0 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from dataretrieval) (4.16.0)
+Requirement already satisfied: numpy&gt;=2.0.2 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from pandas&lt;4.0.0,&gt;=3.0.0-&gt;dataretrieval) (2.6.0)
+Requirement already satisfied: python-dateutil&gt;=2.9.0 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from pandas&lt;4.0.0,&gt;=3.0.0-&gt;dataretrieval) (4.0.0)
+Requirement already satisfied: idna&gt;=2.8 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from anyio&gt;=4.0-&gt;dataretrieval) (3.22)
+Requirement already satisfied: typing_extensions&gt;=4.16.0 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from anyio&gt;=4.0-&gt;dataretrieval) (4.16.0)
+Requirement already satisfied: tzdata in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from python-dateutil&gt;=2.9.0-&gt;pandas&lt;4.0.0,&gt;=3.0.0-&gt;dataretrieval) (2026.6)
+Requirement already satisfied: httpcore2==2.18.4 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from httpx2-&gt;dataretrieval) (2.18.4)
+Requirement already satisfied: truststore&gt;=0.10 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from httpx2-&gt;dataretrieval) (0.10.5)
+Requirement already satisfied: h11&gt;=0.16 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from httpcore2==2.18.4-&gt;httpx2-&gt;dataretrieval) (0.16.0)
+</pre></div></div>
+</div>
+<p>Load the package so you can use it along with other packages used in this notebook.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">dataretrieval.waterdata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">waterdata</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="Basic-Usage">
+<h2>Basic Usage<a class="headerlink" href="#Basic-Usage" title="Link to this heading"></a></h2>
+<p>The dataretrieval package has several functions that allow you to retrieve data from different services of the USGS Water Data API. This example uses the <code class="docutils literal notranslate"><span class="pre">get_field_measurements()</span></code> function to retrieve groundwater level field measurements. Field measurements are physically measured values collected during a visit to a monitoring location and are commonly used to record groundwater levels. The following arguments are commonly used:</p>
+<ul class="simple">
+<li><p><strong>monitoring_location_id</strong> (string or list of strings): A unique identifier representing one or more monitoring locations. IDs combine the responsible agency code with the location number, separated by a hyphen (e.g. <code class="docutils literal notranslate"><span class="pre">USGS-434400121275801</span></code>).</p></li>
+<li><p><strong>parameter_code</strong> (string or list of strings): One or more 5-digit codes identifying the constituent measured and its units of measure.</p></li>
+<li><p><strong>time</strong> (string): The date an observation represents. Accepts a single RFC 3339 date-time, a bounded or half-bounded interval (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;1980-01-01/2000-12-31&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;1980-01-01/..&quot;</span></code>), or an ISO 8601 duration (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;P20Y&quot;</span></code>). The service returns only observations whose time intersects this value.</p></li>
+<li><p><strong>skip_geometry</strong> (boolean): If <code class="docutils literal notranslate"><span class="pre">True</span></code>, the response omits geometries and the returned data frame contains no spatial information.</p></li>
+</ul>
+<p>Example 1: Get groundwater level field measurements for a single monitoring location.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Set the parameters needed to retrieve data</span>
+<span class="n">site_id</span> <span class="o">=</span> <span class="s2">"USGS-434400121275801"</span>
+
+<span class="c1"># Retrieve the data</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_field_measurements</span><span class="p">(</span><span class="n">monitoring_location_id</span><span class="o">=</span><span class="n">site_id</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Retrieved "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="o">+</span> <span class="s2">" data values."</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+Retrieving: field-measurements · 1 page · 744 rows
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Retrieved 744 data values.
+</pre></div></div>
+</div>
+</section>
+<section id="Interpreting-the-Result">
+<h2>Interpreting the Result<a class="headerlink" href="#Interpreting-the-Result" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">get_field_measurements()</span></code> function returns a tuple of two objects: a pandas data frame containing the requested data and an associated metadata object. The data frame is flat, using a default integer index, and its <code class="docutils literal notranslate"><span class="pre">time</span></code> column contains the observation dates.</p>
+<p>Once you’ve got the data frame, there are several useful things you can do to explore the data.</p>
+<p>Display the data frame as a table</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>geometry</th>
+      <th>field_measurements_series_id</th>
+      <th>reading_type</th>
+      <th>field_visit_id</th>
+      <th>parameter_code</th>
+      <th>monitoring_location_id</th>
+      <th>observing_procedure_code</th>
+      <th>observing_procedure</th>
+      <th>value</th>
+      <th>unit_of_measure</th>
+      <th>...</th>
+      <th>measuring_agency</th>
+      <th>last_modified</th>
+      <th>control_condition</th>
+      <th>measurement_rated</th>
+      <th>year</th>
+      <th>month</th>
+      <th>day</th>
+      <th>time_of_day</th>
+      <th>sublocation_identifier</th>
+      <th>field_measurement_id</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>e9bcd145-2041-4124-b749-110c5bc2ada9</td>
+      <td>ReferencePrimary</td>
+      <td>c722cb49-bca8-446f-9b4d-3b152729bb39</td>
+      <td>62610</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>4192.65</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1945</td>
+      <td>10</td>
+      <td>12</td>
+      <td>22:35:00+00:00</td>
+      <td>None</td>
+      <td>2e594ecb-9f37-46a3-b206-cafc0d7fa89b</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>ac601371-e12d-4b22-85db-0c511cea7790</td>
+      <td>ReferencePrimary</td>
+      <td>c722cb49-bca8-446f-9b4d-3b152729bb39</td>
+      <td>62611</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>4196.67</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1945</td>
+      <td>10</td>
+      <td>12</td>
+      <td>22:35:00+00:00</td>
+      <td>None</td>
+      <td>38f74401-1767-4709-947b-c06cdd1c4473</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>03469d22-7a5f-4bbe-ba60-b808afaf7e36</td>
+      <td>ReferencePrimary</td>
+      <td>c722cb49-bca8-446f-9b4d-3b152729bb39</td>
+      <td>72019</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>27.35</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1945</td>
+      <td>10</td>
+      <td>12</td>
+      <td>22:35:00+00:00</td>
+      <td>None</td>
+      <td>73f803fc-c422-403e-97fd-97cb3a03127e</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>ac601371-e12d-4b22-85db-0c511cea7790</td>
+      <td>ReferencePrimary</td>
+      <td>0217fd12-a22a-4f4f-a43c-3b9907e2fcc3</td>
+      <td>62611</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>4194.34</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>OR004</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1946</td>
+      <td>7</td>
+      <td>12</td>
+      <td>NaN</td>
+      <td>None</td>
+      <td>6a914e2b-5970-494f-a2f9-d2bb7a3837ff</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>03469d22-7a5f-4bbe-ba60-b808afaf7e36</td>
+      <td>ReferencePrimary</td>
+      <td>0217fd12-a22a-4f4f-a43c-3b9907e2fcc3</td>
+      <td>72019</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>29.68</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>OR004</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1946</td>
+      <td>7</td>
+      <td>12</td>
+      <td>NaN</td>
+      <td>None</td>
+      <td>a8900c6a-6fe2-4d8f-b51c-e0505e7da5a7</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>739</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>03469d22-7a5f-4bbe-ba60-b808afaf7e36</td>
+      <td>ReferencePrimary</td>
+      <td>065dc2e2-2e2d-4f40-8d50-3cb3afd914fe</td>
+      <td>72019</td>
+      <td>USGS-434400121275801</td>
+      <td>S</td>
+      <td>GW level, steel tape</td>
+      <td>28.13</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2015</td>
+      <td>10</td>
+      <td>22</td>
+      <td>17:52:00+00:00</td>
+      <td>None</td>
+      <td>89e01b0f-c42e-4ba4-a2d3-8b50fd7a7d5e</td>
+    </tr>
+    <tr>
+      <th>740</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>ac601371-e12d-4b22-85db-0c511cea7790</td>
+      <td>ReferencePrimary</td>
+      <td>065dc2e2-2e2d-4f40-8d50-3cb3afd914fe</td>
+      <td>62611</td>
+      <td>USGS-434400121275801</td>
+      <td>S</td>
+      <td>GW level, steel tape</td>
+      <td>4195.89</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2015</td>
+      <td>10</td>
+      <td>22</td>
+      <td>17:52:00+00:00</td>
+      <td>None</td>
+      <td>8ea3c629-15b6-4dd3-948b-db494f47c30e</td>
+    </tr>
+    <tr>
+      <th>741</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>03469d22-7a5f-4bbe-ba60-b808afaf7e36</td>
+      <td>ReferencePrimary</td>
+      <td>7b45dc93-704a-4b0d-9772-692a09abc95a</td>
+      <td>72019</td>
+      <td>USGS-434400121275801</td>
+      <td>S</td>
+      <td>GW level, steel tape</td>
+      <td>28.33</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2016</td>
+      <td>10</td>
+      <td>26</td>
+      <td>16:22:00+00:00</td>
+      <td>None</td>
+      <td>012a3b21-a77f-436a-8ef4-b87ec65dd9ba</td>
+    </tr>
+    <tr>
+      <th>742</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>ac601371-e12d-4b22-85db-0c511cea7790</td>
+      <td>ReferencePrimary</td>
+      <td>7b45dc93-704a-4b0d-9772-692a09abc95a</td>
+      <td>62611</td>
+      <td>USGS-434400121275801</td>
+      <td>S</td>
+      <td>GW level, steel tape</td>
+      <td>4195.69</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2016</td>
+      <td>10</td>
+      <td>26</td>
+      <td>16:22:00+00:00</td>
+      <td>None</td>
+      <td>111ea634-0ff4-485c-9c94-44c59dad6d2b</td>
+    </tr>
+    <tr>
+      <th>743</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>e9bcd145-2041-4124-b749-110c5bc2ada9</td>
+      <td>ReferencePrimary</td>
+      <td>7b45dc93-704a-4b0d-9772-692a09abc95a</td>
+      <td>62610</td>
+      <td>USGS-434400121275801</td>
+      <td>S</td>
+      <td>GW level, steel tape</td>
+      <td>4191.67</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2016</td>
+      <td>10</td>
+      <td>26</td>
+      <td>16:22:00+00:00</td>
+      <td>None</td>
+      <td>4642be37-db24-42ec-85fa-d1c746cd776c</td>
+    </tr>
+  </tbody>
+</table>
+<p>744 rows × 24 columns</p>
+</div></div>
+</div>
+<p>Show the data types of the columns in the resulting data frame.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">dtypes</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+geometry                                   geometry
+field_measurements_series_id                    str
+reading_type                                    str
+field_visit_id                                  str
+parameter_code                                  str
+monitoring_location_id                          str
+observing_procedure_code                        str
+observing_procedure                             str
+value                                       float64
+unit_of_measure                                 str
+time                                 datetime64[us]
+qualifier                                    object
+vertical_datum                                  str
+approval_status                                 str
+measuring_agency                                str
+last_modified                   datetime64[us, UTC]
+control_condition                            object
+measurement_rated                            object
+year                                          int64
+month                                         int64
+day                                           int64
+time_of_day                                     str
+sublocation_identifier                       object
+field_measurement_id                            str
+dtype: object
+</pre></div></div>
+</div>
+<p>Get summary statistics for the measured groundwater level values.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"value"</span><span class="p">]</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+count     744.000000
+mean     2806.776465
+std      1969.270464
+min        10.900000
+25%        27.385000
+50%      4194.190000
+75%      4199.645000
+max      4213.120000
+Name: value, dtype: float64
+</pre></div></div>
+</div>
+<p>Make a quick time series plot.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># This site reports several quantities (depth below land surface as well as</span>
+<span class="c1"># water-surface elevations above NGVD29/NAVD88), so use a datum-neutral label.</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">][[</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">]]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"value"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"."</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Water level (ft)"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Text(0, 0.5, &#39;Water level (ft)&#39;)
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/examples_USGS_WaterData_GroundwaterLevels_Examples_16_1.png" src="../_images/examples_USGS_WaterData_GroundwaterLevels_Examples_16_1.png" />
+</div>
+</div>
+<p>The other part of the result returned from the <code class="docutils literal notranslate"><span class="pre">get_field_measurements()</span></code> function is a metadata object that describes the query. For example, you can access the URL used to retrieve the requested data from the USGS Water Data API.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"The query URL used to retrieve the data from the Water Data API was: "</span> <span class="o">+</span> <span class="n">data</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">url</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+The query URL used to retrieve the data from the Water Data API was: https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items?monitoring_location_id=USGS-434400121275801&amp;limit=50000
+</pre></div></div>
+</div>
+</section>
+<section id="Additional-Examples">
+<h2>Additional Examples<a class="headerlink" href="#Additional-Examples" title="Link to this heading"></a></h2>
+<p>You can also request data for multiple monitoring locations at the same time.</p>
+<p>Example 2: Get data for multiple monitoring locations. Pass the monitoring location ids as a list of strings.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">site_ids</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"USGS-434400121275801"</span><span class="p">,</span> <span class="s2">"USGS-375907091432201"</span><span class="p">]</span>
+<span class="n">data2</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_field_measurements</span><span class="p">(</span><span class="n">monitoring_location_id</span><span class="o">=</span><span class="n">site_ids</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Retrieved "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data2</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="o">+</span> <span class="s2">" data values."</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">data2</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+Retrieving: field-measurements · 1 page · 933 rows
+No API key detected — register for higher rate limits at https://api.waterdata.usgs.gov/signup/
+</pre></div></div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Retrieved 933 data values.
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>geometry</th>
+      <th>field_measurements_series_id</th>
+      <th>reading_type</th>
+      <th>field_visit_id</th>
+      <th>parameter_code</th>
+      <th>monitoring_location_id</th>
+      <th>observing_procedure_code</th>
+      <th>observing_procedure</th>
+      <th>value</th>
+      <th>unit_of_measure</th>
+      <th>...</th>
+      <th>measuring_agency</th>
+      <th>last_modified</th>
+      <th>control_condition</th>
+      <th>measurement_rated</th>
+      <th>year</th>
+      <th>month</th>
+      <th>day</th>
+      <th>time_of_day</th>
+      <th>sublocation_identifier</th>
+      <th>field_measurement_id</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>e9bcd145-2041-4124-b749-110c5bc2ada9</td>
+      <td>ReferencePrimary</td>
+      <td>c722cb49-bca8-446f-9b4d-3b152729bb39</td>
+      <td>62610</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>4192.65</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1945</td>
+      <td>10</td>
+      <td>12</td>
+      <td>22:35:00+00:00</td>
+      <td>None</td>
+      <td>2e594ecb-9f37-46a3-b206-cafc0d7fa89b</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>ac601371-e12d-4b22-85db-0c511cea7790</td>
+      <td>ReferencePrimary</td>
+      <td>c722cb49-bca8-446f-9b4d-3b152729bb39</td>
+      <td>62611</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>4196.67</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1945</td>
+      <td>10</td>
+      <td>12</td>
+      <td>22:35:00+00:00</td>
+      <td>None</td>
+      <td>38f74401-1767-4709-947b-c06cdd1c4473</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>03469d22-7a5f-4bbe-ba60-b808afaf7e36</td>
+      <td>ReferencePrimary</td>
+      <td>c722cb49-bca8-446f-9b4d-3b152729bb39</td>
+      <td>72019</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>27.35</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1945</td>
+      <td>10</td>
+      <td>12</td>
+      <td>22:35:00+00:00</td>
+      <td>None</td>
+      <td>73f803fc-c422-403e-97fd-97cb3a03127e</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>ac601371-e12d-4b22-85db-0c511cea7790</td>
+      <td>ReferencePrimary</td>
+      <td>0217fd12-a22a-4f4f-a43c-3b9907e2fcc3</td>
+      <td>62611</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>4194.34</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>OR004</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1946</td>
+      <td>7</td>
+      <td>12</td>
+      <td>NaN</td>
+      <td>None</td>
+      <td>6a914e2b-5970-494f-a2f9-d2bb7a3837ff</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>03469d22-7a5f-4bbe-ba60-b808afaf7e36</td>
+      <td>ReferencePrimary</td>
+      <td>0217fd12-a22a-4f4f-a43c-3b9907e2fcc3</td>
+      <td>72019</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>29.68</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>OR004</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1946</td>
+      <td>7</td>
+      <td>12</td>
+      <td>NaN</td>
+      <td>None</td>
+      <td>a8900c6a-6fe2-4d8f-b51c-e0505e7da5a7</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>928</th>
+      <td>POINT (-91.72294 37.98615)</td>
+      <td>f2ee268b-e080-45db-be0b-926150fb0fae</td>
+      <td>ReferencePrimary</td>
+      <td>48bfbbaa-5db8-4ba2-9e90-742166552bec</td>
+      <td>72019</td>
+      <td>USGS-375907091432201</td>
+      <td>V</td>
+      <td>GW level, calib electric tape</td>
+      <td>310.46</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>MO005</td>
+      <td>2026-10-25 04:14:27.241239+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2020</td>
+      <td>6</td>
+      <td>19</td>
+      <td>16:04:00+00:00</td>
+      <td>None</td>
+      <td>6fd6f05b-4370-4133-a3ba-e9b6d92bd721</td>
+    </tr>
+    <tr>
+      <th>929</th>
+      <td>POINT (-91.72294 37.98615)</td>
+      <td>4d3667e7-6eb2-4cde-8458-b4a24096cfd1</td>
+      <td>ReferencePrimary</td>
+      <td>48bfbbaa-5db8-4ba2-9e90-742166552bec</td>
+      <td>62610</td>
+      <td>USGS-375907091432201</td>
+      <td>V</td>
+      <td>GW level, calib electric tape</td>
+      <td>878.54</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>MO005</td>
+      <td>2026-10-25 04:14:27.241239+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2020</td>
+      <td>6</td>
+      <td>19</td>
+      <td>16:04:00+00:00</td>
+      <td>None</td>
+      <td>9ec235c6-ca2b-48b6-b825-bfd0981ead31</td>
+    </tr>
+    <tr>
+      <th>930</th>
+      <td>POINT (-91.72294 37.98615)</td>
+      <td>3c26120c-0be9-4e52-8435-370bd37ed6c0</td>
+      <td>ReferencePrimary</td>
+      <td>68eeb933-ea4d-4e8c-be48-605c06cb36fc</td>
+      <td>62611</td>
+      <td>USGS-375907091432201</td>
+      <td>V</td>
+      <td>GW level, calib electric tape</td>
+      <td>875.66</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>MO005</td>
+      <td>2026-10-25 04:14:27.241239+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2020</td>
+      <td>8</td>
+      <td>31</td>
+      <td>13:00:00+00:00</td>
+      <td>None</td>
+      <td>82159f75-87da-4ae0-9264-5b35e9647d50</td>
+    </tr>
+    <tr>
+      <th>931</th>
+      <td>POINT (-91.72294 37.98615)</td>
+      <td>4d3667e7-6eb2-4cde-8458-b4a24096cfd1</td>
+      <td>ReferencePrimary</td>
+      <td>68eeb933-ea4d-4e8c-be48-605c06cb36fc</td>
+      <td>62610</td>
+      <td>USGS-375907091432201</td>
+      <td>V</td>
+      <td>GW level, calib electric tape</td>
+      <td>875.52</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>MO005</td>
+      <td>2026-10-25 04:14:27.241239+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2020</td>
+      <td>8</td>
+      <td>31</td>
+      <td>13:00:00+00:00</td>
+      <td>None</td>
+      <td>b6fc2e2c-b158-4400-b172-130ac1f93a7c</td>
+    </tr>
+    <tr>
+      <th>932</th>
+      <td>POINT (-91.72294 37.98615)</td>
+      <td>f2ee268b-e080-45db-be0b-926150fb0fae</td>
+      <td>ReferencePrimary</td>
+      <td>68eeb933-ea4d-4e8c-be48-605c06cb36fc</td>
+      <td>72019</td>
+      <td>USGS-375907091432201</td>
+      <td>V</td>
+      <td>GW level, calib electric tape</td>
+      <td>313.48</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>MO005</td>
+      <td>2026-10-25 04:14:27.241239+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2020</td>
+      <td>8</td>
+      <td>31</td>
+      <td>13:00:00+00:00</td>
+      <td>None</td>
+      <td>f29ec961-5ba1-441c-9b2e-9448ef8721fc</td>
+    </tr>
+  </tbody>
+</table>
+<p>933 rows × 24 columns</p>
+</div></div>
+</div>
+<p>The following example requests the same data as the previous example, again passing the monitoring location ids as a list of strings.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">site_ids</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"USGS-434400121275801"</span><span class="p">,</span> <span class="s2">"USGS-375907091432201"</span><span class="p">]</span>
+<span class="n">data2</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_field_measurements</span><span class="p">(</span><span class="n">monitoring_location_id</span><span class="o">=</span><span class="n">site_ids</span><span class="p">,</span> <span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Retrieved "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data2</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="o">+</span> <span class="s2">" data values."</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">data2</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+Retrieving: field-measurements · 1 page · 933 rows
+</pre></div></div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Retrieved 933 data values.
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>geometry</th>
+      <th>field_measurements_series_id</th>
+      <th>reading_type</th>
+      <th>field_visit_id</th>
+      <th>parameter_code</th>
+      <th>monitoring_location_id</th>
+      <th>observing_procedure_code</th>
+      <th>observing_procedure</th>
+      <th>value</th>
+      <th>unit_of_measure</th>
+      <th>...</th>
+      <th>measuring_agency</th>
+      <th>last_modified</th>
+      <th>control_condition</th>
+      <th>measurement_rated</th>
+      <th>year</th>
+      <th>month</th>
+      <th>day</th>
+      <th>time_of_day</th>
+      <th>sublocation_identifier</th>
+      <th>field_measurement_id</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>e9bcd145-2041-4124-b749-110c5bc2ada9</td>
+      <td>ReferencePrimary</td>
+      <td>c722cb49-bca8-446f-9b4d-3b152729bb39</td>
+      <td>62610</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>4192.65</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1945</td>
+      <td>10</td>
+      <td>12</td>
+      <td>22:35:00+00:00</td>
+      <td>None</td>
+      <td>2e594ecb-9f37-46a3-b206-cafc0d7fa89b</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>ac601371-e12d-4b22-85db-0c511cea7790</td>
+      <td>ReferencePrimary</td>
+      <td>c722cb49-bca8-446f-9b4d-3b152729bb39</td>
+      <td>62611</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>4196.67</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1945</td>
+      <td>10</td>
+      <td>12</td>
+      <td>22:35:00+00:00</td>
+      <td>None</td>
+      <td>38f74401-1767-4709-947b-c06cdd1c4473</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>03469d22-7a5f-4bbe-ba60-b808afaf7e36</td>
+      <td>ReferencePrimary</td>
+      <td>c722cb49-bca8-446f-9b4d-3b152729bb39</td>
+      <td>72019</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>27.35</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>USGS</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1945</td>
+      <td>10</td>
+      <td>12</td>
+      <td>22:35:00+00:00</td>
+      <td>None</td>
+      <td>73f803fc-c422-403e-97fd-97cb3a03127e</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>ac601371-e12d-4b22-85db-0c511cea7790</td>
+      <td>ReferencePrimary</td>
+      <td>0217fd12-a22a-4f4f-a43c-3b9907e2fcc3</td>
+      <td>62611</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>4194.34</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>OR004</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1946</td>
+      <td>7</td>
+      <td>12</td>
+      <td>NaN</td>
+      <td>None</td>
+      <td>6a914e2b-5970-494f-a2f9-d2bb7a3837ff</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>POINT (-121.46711 43.73345)</td>
+      <td>03469d22-7a5f-4bbe-ba60-b808afaf7e36</td>
+      <td>ReferencePrimary</td>
+      <td>0217fd12-a22a-4f4f-a43c-3b9907e2fcc3</td>
+      <td>72019</td>
+      <td>USGS-434400121275801</td>
+      <td>O</td>
+      <td>GW level, estim, report, observ</td>
+      <td>29.68</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>OR004</td>
+      <td>2026-10-10 04:03:50.147693+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>1946</td>
+      <td>7</td>
+      <td>12</td>
+      <td>NaN</td>
+      <td>None</td>
+      <td>a8900c6a-6fe2-4d8f-b51c-e0505e7da5a7</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>928</th>
+      <td>POINT (-91.72294 37.98615)</td>
+      <td>f2ee268b-e080-45db-be0b-926150fb0fae</td>
+      <td>ReferencePrimary</td>
+      <td>48bfbbaa-5db8-4ba2-9e90-742166552bec</td>
+      <td>72019</td>
+      <td>USGS-375907091432201</td>
+      <td>V</td>
+      <td>GW level, calib electric tape</td>
+      <td>310.46</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>MO005</td>
+      <td>2026-10-25 04:14:27.241239+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2020</td>
+      <td>6</td>
+      <td>19</td>
+      <td>16:04:00+00:00</td>
+      <td>None</td>
+      <td>6fd6f05b-4370-4133-a3ba-e9b6d92bd721</td>
+    </tr>
+    <tr>
+      <th>929</th>
+      <td>POINT (-91.72294 37.98615)</td>
+      <td>4d3667e7-6eb2-4cde-8458-b4a24096cfd1</td>
+      <td>ReferencePrimary</td>
+      <td>48bfbbaa-5db8-4ba2-9e90-742166552bec</td>
+      <td>62610</td>
+      <td>USGS-375907091432201</td>
+      <td>V</td>
+      <td>GW level, calib electric tape</td>
+      <td>878.54</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>MO005</td>
+      <td>2026-10-25 04:14:27.241239+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2020</td>
+      <td>6</td>
+      <td>19</td>
+      <td>16:04:00+00:00</td>
+      <td>None</td>
+      <td>9ec235c6-ca2b-48b6-b825-bfd0981ead31</td>
+    </tr>
+    <tr>
+      <th>930</th>
+      <td>POINT (-91.72294 37.98615)</td>
+      <td>3c26120c-0be9-4e52-8435-370bd37ed6c0</td>
+      <td>ReferencePrimary</td>
+      <td>68eeb933-ea4d-4e8c-be48-605c06cb36fc</td>
+      <td>62611</td>
+      <td>USGS-375907091432201</td>
+      <td>V</td>
+      <td>GW level, calib electric tape</td>
+      <td>875.66</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>MO005</td>
+      <td>2026-10-25 04:14:27.241239+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2020</td>
+      <td>8</td>
+      <td>31</td>
+      <td>13:00:00+00:00</td>
+      <td>None</td>
+      <td>82159f75-87da-4ae0-9264-5b35e9647d50</td>
+    </tr>
+    <tr>
+      <th>931</th>
+      <td>POINT (-91.72294 37.98615)</td>
+      <td>4d3667e7-6eb2-4cde-8458-b4a24096cfd1</td>
+      <td>ReferencePrimary</td>
+      <td>68eeb933-ea4d-4e8c-be48-605c06cb36fc</td>
+      <td>62610</td>
+      <td>USGS-375907091432201</td>
+      <td>V</td>
+      <td>GW level, calib electric tape</td>
+      <td>875.52</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>MO005</td>
+      <td>2026-10-25 04:14:27.241239+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2020</td>
+      <td>8</td>
+      <td>31</td>
+      <td>13:00:00+00:00</td>
+      <td>None</td>
+      <td>b6fc2e2c-b158-4400-b172-130ac1f93a7c</td>
+    </tr>
+    <tr>
+      <th>932</th>
+      <td>POINT (-91.72294 37.98615)</td>
+      <td>f2ee268b-e080-45db-be0b-926150fb0fae</td>
+      <td>ReferencePrimary</td>
+      <td>68eeb933-ea4d-4e8c-be48-605c06cb36fc</td>
+      <td>72019</td>
+      <td>USGS-375907091432201</td>
+      <td>V</td>
+      <td>GW level, calib electric tape</td>
+      <td>313.48</td>
+      <td>ft</td>
+      <td>...</td>
+      <td>MO005</td>
+      <td>2026-10-25 04:14:27.241239+00:00</td>
+      <td>None</td>
+      <td>None</td>
+      <td>2020</td>
+      <td>8</td>
+      <td>31</td>
+      <td>13:00:00+00:00</td>
+      <td>None</td>
+      <td>f29ec961-5ba1-441c-9b2e-9448ef8721fc</td>
+    </tr>
+  </tbody>
+</table>
+<p>933 rows × 24 columns</p>
+</div></div>
+</div>
+<p>Some groundwater level data have dates that include only a year or a month and year, but no day.</p>
+<p>Example 3: Retrieve groundwater level data that have dates without a day.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[11]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">data3</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_field_measurements</span><span class="p">(</span><span class="n">monitoring_location_id</span><span class="o">=</span><span class="s2">"USGS-425957088141001"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Retrieved "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data3</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="o">+</span> <span class="s2">" data values."</span><span class="p">)</span>
+
+<span class="c1"># Observation dates are in the 'time' column (the data frame uses a plain</span>
+<span class="c1"># integer index). Where the original record gave only a year or a year and</span>
+<span class="c1"># month, the Water Data API normalizes the value to a UTC timestamp with the</span>
+<span class="c1"># missing day/time defaulted, so these appear as ordinary timestamps.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">data3</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"time"</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+Retrieving: field-measurements · 1 page · 102 rows
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Retrieved 102 data values.
+0   1945-12-01
+1   1945-12-01
+2   1945-12-01
+3   1946-12-01
+4   1946-12-01
+5   1946-12-01
+6   1947-01-01
+7   1947-01-01
+8   1947-01-01
+9   1948-01-01
+Name: time, dtype: datetime64[us]
+</pre></div></div>
+</div>
+<p>To inspect the request, get the URL of the query sent to the USGS Water Data API.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Print the URL used to retrieve the data</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"You can examine the data retrieved from the Water Data API at: "</span> <span class="o">+</span> <span class="n">data3</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">url</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+You can examine the data retrieved from the Water Data API at: https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items?monitoring_location_id=USGS-425957088141001&amp;limit=50000
+</pre></div></div>
+</div>
+<p>You can also retrieve data for a monitoring location within a specified time window by giving a start and end date.</p>
+<p>Example 4: Get groundwater level data for a monitoring location between a start and end date.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[13]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">data4</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_field_measurements</span><span class="p">(</span><span class="n">monitoring_location_id</span><span class="o">=</span><span class="n">site_id</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="s2">"1980-01-01/2000-12-31"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Retrieved "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data4</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="o">+</span> <span class="s2">" data values."</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+Retrieving: field-measurements · 1 page · 213 rows
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Retrieved 213 data values.
+</pre></div></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="USGS_WaterData_DailyValues_Examples.html" class="btn btn-neutral float-left" title="USGS dataretrieval Python Package get_daily() Examples" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="USGS_WaterData_Measurements_Examples.html" class="btn btn-neutral float-right" title="USGS dataretrieval Python Package Surface-Water get_field_measurements() Examples" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

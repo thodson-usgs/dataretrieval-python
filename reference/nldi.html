@@ -1,0 +1,455 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dataretrieval.nldi &mdash; dataretrieval 0.1.dev1+gb221e0a31 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f50d245b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="dataretrieval.streamstats" href="streamstats.html" />
+    <link rel="prev" title="dataretrieval.ngwmn" href="ngwmn.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            dataretrieval
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../meta/installing.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../userguide/index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples/index.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meta/contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meta/license.html">License and Disclaimer</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">API reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="config.html">dataretrieval.configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="exceptions.html">dataretrieval.exceptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ngwmn.html">dataretrieval.ngwmn</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">dataretrieval.nldi</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.nldi.NldiConfiguration"><code class="docutils literal notranslate"><span class="pre">NldiConfiguration</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.nldi.NldiConfiguration.__delattr__"><code class="docutils literal notranslate"><span class="pre">NldiConfiguration.__delattr__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.nldi.NldiConfiguration.__eq__"><code class="docutils literal notranslate"><span class="pre">NldiConfiguration.__eq__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.nldi.NldiConfiguration.__hash__"><code class="docutils literal notranslate"><span class="pre">NldiConfiguration.__hash__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.nldi.NldiConfiguration.__init__"><code class="docutils literal notranslate"><span class="pre">NldiConfiguration.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.nldi.NldiConfiguration.__repr__"><code class="docutils literal notranslate"><span class="pre">NldiConfiguration.__repr__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.nldi.NldiConfiguration.__setattr__"><code class="docutils literal notranslate"><span class="pre">NldiConfiguration.__setattr__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.nldi.NldiConfiguration.adapter"><code class="docutils literal notranslate"><span class="pre">NldiConfiguration.adapter</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.nldi.get_basin"><code class="docutils literal notranslate"><span class="pre">get_basin()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.nldi.get_features"><code class="docutils literal notranslate"><span class="pre">get_features()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.nldi.get_features_by_data_source"><code class="docutils literal notranslate"><span class="pre">get_features_by_data_source()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.nldi.get_flowlines"><code class="docutils literal notranslate"><span class="pre">get_flowlines()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.nldi.search"><code class="docutils literal notranslate"><span class="pre">search()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="streamstats.html">dataretrieval.streamstats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html">dataretrieval.utils</a></li>
+<li class="toctree-l2"><a class="reference internal" href="waterdata.html">dataretrieval.waterdata</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nwdc.html">dataretrieval.nwdc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wqp.html">dataretrieval.wqp</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">dataretrieval</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">API reference</a></li>
+      <li class="breadcrumb-item active">dataretrieval.nldi</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/reference/nldi.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-dataretrieval.nldi">
+<span id="dataretrieval-nldi"></span><span id="nldi"></span><h1>dataretrieval.nldi<a class="headerlink" href="#module-dataretrieval.nldi" title="Link to this heading"></a></h1>
+<p>Retrieve hydrologic network features from the Network Linked Data Index (NLDI).</p>
+<p>The getters below navigate the hydrologic network from an origin (a feature
+source and id, a <code class="docutils literal notranslate"><span class="pre">comid</span></code>, or a lat/long point) and return flowlines, basins,
+or registered features as a <code class="docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code>, or as raw JSON when
+<code class="docutils literal notranslate"><span class="pre">as_json=True</span></code>. This module requires geopandas.</p>
+<p>See <a class="reference external" href="https://api.water.usgs.gov/nldi/linked-data">https://api.water.usgs.gov/nldi/linked-data</a> for the API reference.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="dataretrieval.nldi.NldiConfiguration">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">dataretrieval.nldi.</span></span><span class="sig-name descname"><span class="pre">NldiConfiguration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">retries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;not</span> <span class="pre">set&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stall_timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;not</span> <span class="pre">set&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;not</span> <span class="pre">set&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dataretrieval/nldi.html#NldiConfiguration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.nldi.NldiConfiguration" title="Link to this definition"></a></dt>
+<dd><p>Settings for NLDI calls alone.</p>
+<p>No fan-out settings: an NLDI query is served by a single request.</p>
+<p>This adapter is imported on demand for the geopandas extra, so this
+class registers itself later than the rest, which is why
+the adapter roster is <code class="xref py py-data docutils literal notranslate"><span class="pre">ADAPTERS</span></code>
+rather than being derived from what has been imported.</p>
+<p>Declared here, in the module that reads it (ADR 0011).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>retries</strong> (<em>int</em><em>, </em><em>optional</em>) – Retries attempted after a transient failure; <code class="docutils literal notranslate"><span class="pre">0</span></code> disables retrying.</p></li>
+<li><p><strong>stall_timeout</strong> (<em>float</em><em>, </em><em>optional</em>) – Seconds a call may go without receiving any data before retrying
+stops.</p></li>
+<li><p><strong>base_url</strong> (<em>str</em><em>, </em><em>optional</em>) – Linked-data base to send NLDI requests to, replacing
+<code class="docutils literal notranslate"><span class="pre">NLDI_API_BASE_URL</span></code>. Every navigation, basin
+and catalog request is built on it. Code only: the file and the
+environment reject it.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="dataretrieval.nldi.NldiConfiguration.__delattr__">
+<span class="sig-name descname"><span class="pre">__delattr__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dataretrieval.nldi.NldiConfiguration.__delattr__" title="Link to this definition"></a></dt>
+<dd><p>Implement delattr(self, name).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dataretrieval.nldi.NldiConfiguration.__eq__">
+<span class="sig-name descname"><span class="pre">__eq__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dataretrieval.nldi.NldiConfiguration.__eq__" title="Link to this definition"></a></dt>
+<dd><p>Return self==value.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dataretrieval.nldi.NldiConfiguration.__hash__">
+<span class="sig-name descname"><span class="pre">__hash__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#dataretrieval.nldi.NldiConfiguration.__hash__" title="Link to this definition"></a></dt>
+<dd><p>Return hash(self).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dataretrieval.nldi.NldiConfiguration.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">retries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;not</span> <span class="pre">set&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stall_timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;not</span> <span class="pre">set&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;not</span> <span class="pre">set&gt;</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dataretrieval.nldi.NldiConfiguration.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dataretrieval.nldi.NldiConfiguration.__repr__">
+<span class="sig-name descname"><span class="pre">__repr__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#dataretrieval.nldi.NldiConfiguration.__repr__" title="Link to this definition"></a></dt>
+<dd><p>Return repr(self).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dataretrieval.nldi.NldiConfiguration.__setattr__">
+<span class="sig-name descname"><span class="pre">__setattr__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dataretrieval.nldi.NldiConfiguration.__setattr__" title="Link to this definition"></a></dt>
+<dd><p>Implement setattr(self, name, value).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dataretrieval.nldi.NldiConfiguration.adapter">
+<span class="sig-name descname"><span class="pre">adapter</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'nldi'</span></span><a class="headerlink" href="#dataretrieval.nldi.NldiConfiguration.adapter" title="Link to this definition"></a></dt>
+<dd><p>The adapter this configuration targets, by the name of the module a
+caller imports. <code class="docutils literal notranslate"><span class="pre">None</span></code> on the package-wide <code class="xref py py-class docutils literal notranslate"><span class="pre">Configuration</span></code>,
+which every adapter reads. A <code class="docutils literal notranslate"><span class="pre">ClassVar</span></code>, not a field. The adapter is a
+property of the class, so the caller does not restate it at every call
+site and the roster is listed once.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.nldi.get_basin">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.nldi.</span></span><span class="sig-name descname"><span class="pre">get_basin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">feature_source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">simplified</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">split_catchment</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">as_json</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">GeoDataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/dataretrieval/nldi.html#get_basin"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.nldi.get_basin" title="Link to this definition"></a></dt>
+<dd><p>Get the aggregated basin for the specified feature.</p>
+<p>The basin is returned in WGS84 lat/lon as a GeoDataFrame or as JSON,
+containing a polygon geometry.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>feature_source</strong> (<em>string</em><em>, </em><em>name</em><em> of </em><em>the feature source</em>)</p></li>
+<li><p><strong>feature_id</strong> (<em>string</em><em>, </em><em>identifier</em><em> of </em><em>the feature</em>)</p></li>
+<li><p><strong>simplified</strong> (<em>bool</em><em>, </em><em>simplified</em><em>, </em><em>default is True</em>)</p></li>
+<li><p><strong>split_catchment</strong> (<em>bool</em><em>, </em><em>split catchment</em><em>, </em><em>default is False</em>)</p></li>
+<li><p><strong>as_json</strong> (<em>bool</em><em>, </em><em>return basin as JSON if set to True</em><em>, </em><em>otherwise return</em>) – as GeoDataFrame, default is False</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>gdf</strong> – GeoDataFrame/dict of basin</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GeoDataFrame or dict</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get basin for a feature source: WQP and feature id: USGS-01031500</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gdf</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">get_basin</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">feature_source</span><span class="o">=</span><span class="s2">"WQP"</span><span class="p">,</span> <span class="n">feature_id</span><span class="o">=</span><span class="s2">"USGS-01031500"</span>
+<span class="gp">... </span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.nldi.get_features">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.nldi.</span></span><span class="sig-name descname"><span class="pre">get_features</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">navigation_mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">comid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">as_json</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">GeoDataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/dataretrieval/nldi.html#get_features"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.nldi.get_features" title="Link to this definition"></a></dt>
+<dd><p>Get the features along a navigation, one feature, or the flowline at a point.</p>
+<p>Features are returned as a GeoDataFrame of point geometries in WGS84
+lat/long coordinates. With <code class="docutils literal notranslate"><span class="pre">lat</span></code> and <code class="docutils literal notranslate"><span class="pre">long</span></code>, the GeoDataFrame has the
+flowline at that point instead, whose geometry is a LineString. To navigate
+from the point, get that flowline first, then call this function again with the
+flowline’s <code class="docutils literal notranslate"><span class="pre">comid</span></code> as the origin.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>feature_source</strong> (<em>string</em><em>, </em><em>optional</em><em>, </em><em>name</em><em> of </em><em>the feature source</em><em>,</em>) – required if comid is not provided</p></li>
+<li><p><strong>feature_id</strong> (<em>string</em><em>, </em><em>optional</em><em>, </em><em>identifier</em><em> of </em><em>the feature</em><em>,</em>) – required if comid is not provided</p></li>
+<li><p><strong>navigation_mode</strong> (<em>string</em><em>, </em><em>navigation mode</em><em>, </em><em>allowed values are 'UM'</em><em>, </em><em>'DM'</em><em>, </em><em>'UT'</em><em>, </em><em>'DD'</em>)</p></li>
+<li><p><strong>data_source</strong> (<em>string</em><em>, </em><em>data source</em>)</p></li>
+<li><p><strong>distance</strong> (<em>int</em><em>, </em><em>optional</em><em>, </em><em>distance in kilometers</em><em>, </em><em>default is 50</em><em>, </em><em>only with a</em>) – navigation_mode</p></li>
+<li><p><strong>comid</strong> (<em>integer</em><em>, </em><em>optional</em><em>, </em><em>comid</em><em>, </em><em>required if feature source is not provided</em>)</p></li>
+<li><p><strong>lat</strong> (<em>float</em><em>, </em><em>optional</em><em>, </em><em>latitude</em><em>, </em><em>if provided</em><em>, </em><em>long is also required</em><em>, </em><em>and no</em>) – other argument but as_json can be given</p></li>
+<li><p><strong>long</strong> (<em>float</em><em>, </em><em>optional</em><em>, </em><em>longitude</em><em>, </em><em>if provided</em><em>, </em><em>lat is also required</em>)</p></li>
+<li><p><strong>as_json</strong> (<em>bool</em><em>, </em><em>optional</em><em>, </em><em>return features as JSON if set to True</em><em>,</em>) – otherwise return as GeoDataFrame, default is False</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>gdf</strong> – GeoDataFrame/dict of features</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GeoDataFrame or dict</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get registered features for a feature source: WQP,</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># feature id: USGS-01031500</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gdf</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">get_features</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">feature_source</span><span class="o">=</span><span class="s2">"WQP"</span><span class="p">,</span> <span class="n">feature_id</span><span class="o">=</span><span class="s2">"USGS-01031500"</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get features for a feature source: WQP, feature id: USGS-01031500,</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># and data source: nwissite in the upstream main</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gdf</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">get_features</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">feature_source</span><span class="o">=</span><span class="s2">"WQP"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">feature_id</span><span class="o">=</span><span class="s2">"USGS-01031500"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">navigation_mode</span><span class="o">=</span><span class="s2">"UM"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">data_source</span><span class="o">=</span><span class="s2">"nwissite"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">distance</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get features for a comid: 13294314, and data source: nwissite</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># in the upstream main</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gdf</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">get_features</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">comid</span><span class="o">=</span><span class="mi">13294314</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">navigation_mode</span><span class="o">=</span><span class="s2">"UM"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">data_source</span><span class="o">=</span><span class="s2">"nwissite"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">distance</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get the flowline at a latitude: 43.073051 and longitude: -89.401230</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gdf</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">get_features</span><span class="p">(</span><span class="n">lat</span><span class="o">=</span><span class="mf">43.073051</span><span class="p">,</span> <span class="n">long</span><span class="o">=-</span><span class="mf">89.401230</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.nldi.get_features_by_data_source">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.nldi.</span></span><span class="sig-name descname"><span class="pre">get_features_by_data_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">GeoDataFrame</span></span></span><a class="reference internal" href="../_modules/dataretrieval/nldi.html#get_features_by_data_source"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.nldi.get_features_by_data_source" title="Link to this definition"></a></dt>
+<dd><p>Get all features for the specified data source.</p>
+<p>Features are returned as a GeoDataFrame of point geometries in WGS84
+lat/long coordinates.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data_source</strong> (<em>string</em><em>, </em><em>data source</em>)</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>gdf</strong> – GeoDataFrame of features</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GeoDataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># "nwissite" returns every NWIS site nationwide, so this example is</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># skipped in the doctest build to avoid the large download.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gdf</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">get_features_by_data_source</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">data_source</span><span class="o">=</span><span class="s2">"nwissite"</span>
+<span class="gp">... </span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.nldi.get_flowlines">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.nldi.</span></span><span class="sig-name descname"><span class="pre">get_flowlines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">navigation_mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">distance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">comid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trim_start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">as_json</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">GeoDataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/dataretrieval/nldi.html#get_flowlines"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.nldi.get_flowlines" title="Link to this definition"></a></dt>
+<dd><p>Get the flowlines for a navigation, either by comid or by feature source.</p>
+<p>Flowlines are returned in WGS84 lat/long coordinates as a GeoDataFrame
+containing a polyline geometry.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>navigation_mode</strong> (<em>string</em><em>, </em><em>navigation mode</em><em>, </em><em>allowed values are 'UM'</em><em>, </em><em>'DM'</em><em>, </em><em>'UT'</em><em>, </em><em>'DD'</em>)</p></li>
+<li><p><strong>distance</strong> (<em>int</em><em>, </em><em>distance in kilometers</em><em>, </em><em>default is 5</em>)</p></li>
+<li><p><strong>feature_source</strong> (<em>string</em><em>, </em><em>optional</em><em>, </em><em>name</em><em> of </em><em>the feature source</em><em>,</em>) – required if comid is not provided</p></li>
+<li><p><strong>feature_id</strong> (<em>string</em><em>, </em><em>optional</em><em>, </em><em>identifier</em><em> of </em><em>the feature</em><em>,</em>) – required if comid is not provided</p></li>
+<li><p><strong>comid</strong> (<em>integer</em><em>, </em><em>optional</em><em>, </em><em>comid</em><em>, </em><em>required if feature source is not provided</em>)</p></li>
+<li><p><strong>trim_start</strong> (<em>bool</em><em>, </em><em>trim start</em><em>, </em><em>default is False</em>)</p></li>
+<li><p><strong>as_json</strong> (<em>bool</em><em>, </em><em>optional</em><em>, </em><em>return flowlines as JSON if set to True</em><em>,</em>) – otherwise return as GeoDataFrame, default is False</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>gdf</strong> – GeoDataFrame/dict of flowlines</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GeoDataFrame or dict</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get flowlines for a feature source: WQP and</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># feature id: USGS-01031500 in the upstream main</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gdf</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">get_flowlines</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">feature_source</span><span class="o">=</span><span class="s2">"WQP"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">feature_id</span><span class="o">=</span><span class="s2">"USGS-01031500"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">navigation_mode</span><span class="o">=</span><span class="s2">"UM"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get flowlines for comid: 13294314 in the upstream main</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gdf</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">get_flowlines</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">comid</span><span class="o">=</span><span class="mi">13294314</span><span class="p">,</span> <span class="n">navigation_mode</span><span class="o">=</span><span class="s2">"UM"</span>
+<span class="gp">... </span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.nldi.search">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.nldi.</span></span><span class="sig-name descname"><span class="pre">search</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">navigation_mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">find</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'basin'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'flowlines'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'features'</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'features'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">comid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/dataretrieval/nldi.html#search"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.nldi.search" title="Link to this definition"></a></dt>
+<dd><p>Search NLDI for the specified feature and return the results as a dict.</p>
+<p>An argument that the search cannot use raises a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>: a basin takes
+only <code class="docutils literal notranslate"><span class="pre">feature_source</span></code> and <code class="docutils literal notranslate"><span class="pre">feature_id</span></code>, and flowlines take no
+<code class="docutils literal notranslate"><span class="pre">data_source</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>feature_source</strong> (<em>string</em><em>, </em><em>name</em><em> of </em><em>the feature source</em>)</p></li>
+<li><p><strong>feature_id</strong> (<em>string</em><em>, </em><em>identifier</em><em> of </em><em>the feature</em>)</p></li>
+<li><p><strong>navigation_mode</strong> (<em>string</em><em>, </em><em>optional</em><em>, </em><em>navigation mode</em><em>,</em>) – allowed values are ‘UM’, ‘DM’, ‘UT’, ‘DD’</p></li>
+<li><p><strong>data_source</strong> (<em>string</em><em>, </em><em>optional</em><em>, </em><em>data source</em>)</p></li>
+<li><p><strong>find</strong> (<em>string</em><em>, </em><em>search for 'basin'</em><em>, </em><em>'flowlines'</em><em>, or </em><em>'features'</em><em>, </em><em>default is 'features'</em>)</p></li>
+<li><p><strong>comid</strong> (<em>int</em><em>, </em><em>optional</em><em>, </em><em>comid</em><em>, </em><em>default is None</em>)</p></li>
+<li><p><strong>lat</strong> (<em>float</em><em>, </em><em>optional</em><em>, </em><em>latitude</em><em>, </em><em>default is None. With lat and long</em><em>, </em><em>the result</em>) – is the flowline at the point, and no other argument but find=’features’
+can be given</p></li>
+<li><p><strong>long</strong> (<em>float</em><em>, </em><em>optional</em><em>, </em><em>longitude</em><em>, </em><em>default is None</em>)</p></li>
+<li><p><strong>distance</strong> (<em>int</em><em>, </em><em>optional</em><em>, </em><em>distance in kilometers</em><em>, </em><em>default is 50</em><em>, </em><em>only with a</em>) – navigation_mode</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>dict</strong></p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>search results</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Search for aggregated basin for feature source: WQP</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># and feature id: USGS-01031500</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">search_results</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">feature_source</span><span class="o">=</span><span class="s2">"WQP"</span><span class="p">,</span> <span class="n">feature_id</span><span class="o">=</span><span class="s2">"USGS-01031500"</span><span class="p">,</span> <span class="n">find</span><span class="o">=</span><span class="s2">"basin"</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Search for flowlines for feature source: WQP and</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># feature id: USGS-01031500 in the upstream main</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">search_results</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">feature_source</span><span class="o">=</span><span class="s2">"WQP"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">feature_id</span><span class="o">=</span><span class="s2">"USGS-01031500"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">navigation_mode</span><span class="o">=</span><span class="s2">"UM"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">find</span><span class="o">=</span><span class="s2">"flowlines"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get registered features for a feature source: WQP,</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># feature id: USGS-01031500</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gdf</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">get_features</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">feature_source</span><span class="o">=</span><span class="s2">"WQP"</span><span class="p">,</span> <span class="n">feature_id</span><span class="o">=</span><span class="s2">"USGS-01031500"</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Search for features for feature source: WQP, feature id: USGS-01031500,</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># and data source: census2020-nhdpv2 in the upstream main</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">search_results</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">feature_source</span><span class="o">=</span><span class="s2">"WQP"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">feature_id</span><span class="o">=</span><span class="s2">"USGS-01031500"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">data_source</span><span class="o">=</span><span class="s2">"census2020-nhdpv2"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">navigation_mode</span><span class="o">=</span><span class="s2">"UM"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">find</span><span class="o">=</span><span class="s2">"features"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Search for features for comid: 13294314,</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># and data source: census2020-nhdpv2 in the upstream main</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">search_results</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">comid</span><span class="o">=</span><span class="mi">13294314</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">data_source</span><span class="o">=</span><span class="s2">"census2020-nhdpv2"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">navigation_mode</span><span class="o">=</span><span class="s2">"UM"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Search for flowlines for comid: 13294314 in the upstream main</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">search_results</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">comid</span><span class="o">=</span><span class="mi">13294314</span><span class="p">,</span> <span class="n">navigation_mode</span><span class="o">=</span><span class="s2">"UM"</span><span class="p">,</span> <span class="n">find</span><span class="o">=</span><span class="s2">"flowlines"</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Search for the flowline at latitude: 43.073051 and longitude: -89.401230</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">search_results</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">nldi</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">lat</span><span class="o">=</span><span class="mf">43.073051</span><span class="p">,</span> <span class="n">long</span><span class="o">=-</span><span class="mf">89.401230</span>
+<span class="gp">... </span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ngwmn.html" class="btn btn-neutral float-left" title="dataretrieval.ngwmn" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="streamstats.html" class="btn btn-neutral float-right" title="dataretrieval.streamstats" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

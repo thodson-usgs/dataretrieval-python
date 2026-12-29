@@ -1,0 +1,718 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dataretrieval.wqp &mdash; dataretrieval 0.1.dev1+gb221e0a31 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f50d245b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="prev" title="dataretrieval.nwdc" href="nwdc.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            dataretrieval
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../meta/installing.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../userguide/index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples/index.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meta/contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meta/license.html">License and Disclaimer</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">API reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="config.html">dataretrieval.configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="exceptions.html">dataretrieval.exceptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ngwmn.html">dataretrieval.ngwmn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nldi.html">dataretrieval.nldi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="streamstats.html">dataretrieval.streamstats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utils.html">dataretrieval.utils</a></li>
+<li class="toctree-l2"><a class="reference internal" href="waterdata.html">dataretrieval.waterdata</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nwdc.html">dataretrieval.nwdc</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">dataretrieval.wqp</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata"><code class="docutils literal notranslate"><span class="pre">WQP_Metadata</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata.url"><code class="docutils literal notranslate"><span class="pre">WQP_Metadata.url</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata.query_time"><code class="docutils literal notranslate"><span class="pre">WQP_Metadata.query_time</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata.header"><code class="docutils literal notranslate"><span class="pre">WQP_Metadata.header</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata.comment"><code class="docutils literal notranslate"><span class="pre">WQP_Metadata.comment</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata.site_info"><code class="docutils literal notranslate"><span class="pre">WQP_Metadata.site_info</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata.__init__"><code class="docutils literal notranslate"><span class="pre">WQP_Metadata.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id0"><code class="docutils literal notranslate"><span class="pre">WQP_Metadata.site_info</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.wqp.WqpConfiguration"><code class="docutils literal notranslate"><span class="pre">WqpConfiguration</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.wqp.WqpConfiguration.__delattr__"><code class="docutils literal notranslate"><span class="pre">WqpConfiguration.__delattr__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.wqp.WqpConfiguration.__eq__"><code class="docutils literal notranslate"><span class="pre">WqpConfiguration.__eq__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.wqp.WqpConfiguration.__hash__"><code class="docutils literal notranslate"><span class="pre">WqpConfiguration.__hash__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.wqp.WqpConfiguration.__init__"><code class="docutils literal notranslate"><span class="pre">WqpConfiguration.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.wqp.WqpConfiguration.__repr__"><code class="docutils literal notranslate"><span class="pre">WqpConfiguration.__repr__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.wqp.WqpConfiguration.__setattr__"><code class="docutils literal notranslate"><span class="pre">WqpConfiguration.__setattr__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dataretrieval.wqp.WqpConfiguration.adapter"><code class="docutils literal notranslate"><span class="pre">WqpConfiguration.adapter</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.wqp.get_results"><code class="docutils literal notranslate"><span class="pre">get_results()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.wqp.what_activities"><code class="docutils literal notranslate"><span class="pre">what_activities()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.wqp.what_activity_metrics"><code class="docutils literal notranslate"><span class="pre">what_activity_metrics()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.wqp.what_detection_limits"><code class="docutils literal notranslate"><span class="pre">what_detection_limits()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.wqp.what_habitat_metrics"><code class="docutils literal notranslate"><span class="pre">what_habitat_metrics()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.wqp.what_organizations"><code class="docutils literal notranslate"><span class="pre">what_organizations()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.wqp.what_project_weights"><code class="docutils literal notranslate"><span class="pre">what_project_weights()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.wqp.what_projects"><code class="docutils literal notranslate"><span class="pre">what_projects()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.wqp.what_sites"><code class="docutils literal notranslate"><span class="pre">what_sites()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.wqp.wqp_url"><code class="docutils literal notranslate"><span class="pre">wqp_url()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dataretrieval.wqp.wqx3_url"><code class="docutils literal notranslate"><span class="pre">wqx3_url()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">dataretrieval</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">API reference</a></li>
+      <li class="breadcrumb-item active">dataretrieval.wqp</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/reference/wqp.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-dataretrieval.wqp">
+<span id="dataretrieval-wqp"></span><span id="wqp"></span><h1>dataretrieval.wqp<a class="headerlink" href="#module-dataretrieval.wqp" title="Link to this heading"></a></h1>
+<p>Download data from the Water Quality Portal (<a class="reference external" href="https://waterqualitydata.us">https://waterqualitydata.us</a>).</p>
+<p>See <a class="reference external" href="https://waterqualitydata.us/webservices_documentation">https://waterqualitydata.us/webservices_documentation</a> for the API reference.</p>
+<div class="admonition-todo admonition" id="id1">
+<p class="admonition-title">Todo</p>
+<ul class="simple">
+<li><p>implement other collections like Organization, Activity, etc.</p></li>
+</ul>
+</div>
+<dl class="py class">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WQP_Metadata">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">dataretrieval.wqp.</span></span><span class="sig-name descname"><span class="pre">WQP_Metadata</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">response</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">httpx2.Response</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#WQP_Metadata"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.WQP_Metadata" title="Link to this definition"></a></dt>
+<dd><p>Metadata class for WQP service, derived from BaseMetadata.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WQP_Metadata.url">
+<span class="sig-name descname"><span class="pre">url</span></span><a class="headerlink" href="#dataretrieval.wqp.WQP_Metadata.url" title="Link to this definition"></a></dt>
+<dd><p>Response url</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WQP_Metadata.query_time">
+<span class="sig-name descname"><span class="pre">query_time</span></span><a class="headerlink" href="#dataretrieval.wqp.WQP_Metadata.query_time" title="Link to this definition"></a></dt>
+<dd><p>Response elapsed time</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>datetime.timedelta</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WQP_Metadata.header">
+<span class="sig-name descname"><span class="pre">header</span></span><a class="headerlink" href="#dataretrieval.wqp.WQP_Metadata.header" title="Link to this definition"></a></dt>
+<dd><p>Response headers</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>httpx2.Headers</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WQP_Metadata.comment">
+<span class="sig-name descname"><span class="pre">comment</span></span><a class="headerlink" href="#dataretrieval.wqp.WQP_Metadata.comment" title="Link to this definition"></a></dt>
+<dd><p>WQP does not return comments.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WQP_Metadata.site_info">
+<span class="sig-name descname"><span class="pre">site_info</span></span><a class="headerlink" href="#dataretrieval.wqp.WQP_Metadata.site_info" title="Link to this definition"></a></dt>
+<dd><p>Site information (via <code class="docutils literal notranslate"><span class="pre">what_sites</span></code>) if the query included a <code class="docutils literal notranslate"><span class="pre">siteid</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[pd.DataFrame, <a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata">WQP_Metadata</a>] | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WQP_Metadata.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">response</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">httpx2.Response</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#WQP_Metadata.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.WQP_Metadata.__init__" title="Link to this definition"></a></dt>
+<dd><p>Generate the standard metadata set, plus WQP-specific metadata.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>response</strong> (<code class="docutils literal notranslate"><span class="pre">httpx2.Response</span></code>) – Response object from the <code class="docutils literal notranslate"><span class="pre">httpx2</span></code> module.</p></li>
+<li><p><strong>parameters</strong> (<em>dict</em>) – Unpacked dictionary of the parameters supplied in the request.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="id0">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">site_info</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><span class="pre">WQP_Metadata</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#id0" title="Link to this definition"></a></dt>
+<dd><p>Site information for the query.</p>
+<p>Populated (via <a class="reference internal" href="#dataretrieval.wqp.what_sites" title="dataretrieval.wqp.what_sites"><code class="xref py py-func docutils literal notranslate"><span class="pre">dataretrieval.wqp.what_sites()</span></code></a>) when the query
+included a <code class="docutils literal notranslate"><span class="pre">siteid</span></code> (the WQP site identifier, e.g.
+<code class="docutils literal notranslate"><span class="pre">&quot;USGS-05586100&quot;</span></code>); <code class="docutils literal notranslate"><span class="pre">None</span></code> otherwise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><ul class="simple">
+<li><p><strong>df</strong> (<code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code>) – Site data returned by <code class="docutils literal notranslate"><span class="pre">wqp.what_sites</span></code>.</p></li>
+<li><p><strong>md</strong> (<a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.WQP_Metadata</span></code></a>) – A WQP_Metadata object.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WqpConfiguration">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">dataretrieval.wqp.</span></span><span class="sig-name descname"><span class="pre">WqpConfiguration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">retries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;not</span> <span class="pre">set&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stall_timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;not</span> <span class="pre">set&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;not</span> <span class="pre">set&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#WqpConfiguration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.WqpConfiguration" title="Link to this definition"></a></dt>
+<dd><p>Settings for Water Quality Portal calls alone.</p>
+<p>No fan-out settings: a WQP query is served by a single request, so a
+concurrency cap could only report a number nothing reads.</p>
+<p>Declared here, in the module that reads it (ADR 0011).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>retries</strong> (<em>int</em><em>, </em><em>optional</em>) – Retries attempted after a transient failure; <code class="docutils literal notranslate"><span class="pre">0</span></code> disables retrying.</p></li>
+<li><p><strong>stall_timeout</strong> (<em>float</em><em>, </em><em>optional</em>) – Seconds a call may go without receiving any data before retrying
+stops.</p></li>
+<li><p><strong>base_url</strong> (<em>str</em><em>, </em><em>optional</em>) – Root to send WQP requests to. Both
+interfaces are built on it, so one value redirects the legacy <code class="docutils literal notranslate"><span class="pre">/data/</span></code>
+and the WQX3 <code class="docutils literal notranslate"><span class="pre">/wqx3/</span></code> paths together. Code only: the file and
+the environment reject it.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WqpConfiguration.__delattr__">
+<span class="sig-name descname"><span class="pre">__delattr__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dataretrieval.wqp.WqpConfiguration.__delattr__" title="Link to this definition"></a></dt>
+<dd><p>Implement delattr(self, name).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WqpConfiguration.__eq__">
+<span class="sig-name descname"><span class="pre">__eq__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dataretrieval.wqp.WqpConfiguration.__eq__" title="Link to this definition"></a></dt>
+<dd><p>Return self==value.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WqpConfiguration.__hash__">
+<span class="sig-name descname"><span class="pre">__hash__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#dataretrieval.wqp.WqpConfiguration.__hash__" title="Link to this definition"></a></dt>
+<dd><p>Return hash(self).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WqpConfiguration.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">retries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;not</span> <span class="pre">set&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stall_timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;not</span> <span class="pre">set&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;not</span> <span class="pre">set&gt;</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dataretrieval.wqp.WqpConfiguration.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WqpConfiguration.__repr__">
+<span class="sig-name descname"><span class="pre">__repr__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#dataretrieval.wqp.WqpConfiguration.__repr__" title="Link to this definition"></a></dt>
+<dd><p>Return repr(self).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WqpConfiguration.__setattr__">
+<span class="sig-name descname"><span class="pre">__setattr__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dataretrieval.wqp.WqpConfiguration.__setattr__" title="Link to this definition"></a></dt>
+<dd><p>Implement setattr(self, name, value).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dataretrieval.wqp.WqpConfiguration.adapter">
+<span class="sig-name descname"><span class="pre">adapter</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'wqp'</span></span><a class="headerlink" href="#dataretrieval.wqp.WqpConfiguration.adapter" title="Link to this definition"></a></dt>
+<dd><p>The adapter this configuration targets, by the name of the module a
+caller imports. <code class="docutils literal notranslate"><span class="pre">None</span></code> on the package-wide <code class="xref py py-class docutils literal notranslate"><span class="pre">Configuration</span></code>,
+which every adapter reads. A <code class="docutils literal notranslate"><span class="pre">ClassVar</span></code>, not a field. The adapter is a
+property of the class, so the caller does not restate it at every call
+site and the roster is listed once.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.wqp.get_results">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.wqp.</span></span><span class="sig-name descname"><span class="pre">get_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssl_check</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legacy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><span class="pre">WQP_Metadata</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#get_results"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.get_results" title="Link to this definition"></a></dt>
+<dd><p>Query the WQP for results.</p>
+<p>Any WQP API parameter can be passed as a keyword argument to this function.
+More information about the API can be found at:
+<a class="reference external" href="https://www.waterqualitydata.us/#advanced=true">https://www.waterqualitydata.us/#advanced=true</a>
+or the beta version of the WQX3.0 API at:
+<a class="reference external" href="https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET">https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</a>
+or the Swagger documentation at:
+<a class="reference external" href="https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/">https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ssl_check</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to check the TLS certificate. Default is True.</p></li>
+<li><p><strong>legacy</strong> (<em>bool</em><em>, </em><em>optional</em>) – Return the legacy WQX data profile. Default is True.</p></li>
+<li><p><strong>dataProfile</strong> (<em>string</em><em>, </em><em>optional</em>) – Data fields returned by the query.
+WQX3.0 profiles include ‘fullPhysChem’, ‘narrow’, and ‘basicPhysChem’.
+Legacy profiles include ‘resultPhysChem’, ‘biological’, and
+‘narrowResult’. For WQX3.0 queries (<code class="docutils literal notranslate"><span class="pre">legacy=False</span></code>), defaults to
+‘fullPhysChem’; legacy queries have no default profile.</p></li>
+<li><p><strong>siteid</strong> (<em>string</em>) – Monitoring location identifier: an agency code, a hyphen, and an
+identification number (Example: “USGS-05586100”).</p></li>
+<li><p><strong>statecode</strong> (<em>string</em>) – US state FIPS code (Example: Illinois is “US:17”).</p></li>
+<li><p><strong>countycode</strong> (<em>string</em>) – US county FIPS code.</p></li>
+<li><p><strong>huc</strong> (<em>string</em><em> or </em><em>iterable</em><em> of </em><em>strings</em>) – Eight-digit hydrologic unit (HUC).</p></li>
+<li><p><strong>bBox</strong> (<em>string</em><em> or </em><em>sequence</em><em> of </em><em>four numbers</em>) – Search bounding box as west, south, east and north, in WGS84 decimal
+degrees (Example: bBox=”-92.8,44.2,-88.9,46.0” or
+bBox=[-92.8, 44.2, -88.9, 46.0]).</p></li>
+<li><p><strong>lat</strong> (<em>string</em><em> or </em><em>number</em>) – Radial-search central latitude in WGS84 decimal degrees.</p></li>
+<li><p><strong>long</strong> (<em>string</em><em> or </em><em>number</em>) – Radial-search central longitude in WGS84 decimal degrees.</p></li>
+<li><p><strong>within</strong> (<em>string</em><em> or </em><em>number</em>) – Radial-search distance in decimal miles.</p></li>
+<li><p><strong>pCode</strong> (<em>string</em><em> or </em><em>iterable</em><em> of </em><em>strings</em>) – Five-digit USGS parameter code. NWIS only.</p></li>
+<li><p><strong>startDateLo</strong> (<em>string</em>) – Date of the earliest desired data-collection activity,
+expressed as ‘MM-DD-YYYY’.</p></li>
+<li><p><strong>startDateHi</strong> (<em>string</em>) – Date of the last desired data-collection activity,
+expressed as ‘MM-DD-YYYY’.</p></li>
+<li><p><strong>characteristicName</strong> (<em>string</em><em> or </em><em>iterable</em><em> of </em><em>strings</em>) – One or more case-sensitive characteristic names
+(<a class="reference external" href="https://www.waterqualitydata.us/public_srsnames/">https://www.waterqualitydata.us/public_srsnames/</a>).</p></li>
+<li><p><strong>mimeType</strong> (<em>string</em>) – Output format. Only ‘csv’ is supported at this time.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>df</strong> (<code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code>) – Formatted data returned from the API query. For each
+<code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;Date</span></code> / <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;Time</span></code> / <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;TimeZone</span></code> triplet in
+the response (legacy WQP uses <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;Time/Time</span></code> and
+<code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;Time/TimeZoneCode</span></code>), an additional <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;DateTime</span></code>
+column is appended containing a UTC <code class="docutils literal notranslate"><span class="pre">Timestamp</span></code>. Original triplet
+columns are preserved; unrecognized timezone codes yield <code class="docutils literal notranslate"><span class="pre">NaT</span></code>.
+Rows are sorted by <code class="docutils literal notranslate"><span class="pre">ActivityStartDateTime</span></code> (or <code class="docutils literal notranslate"><span class="pre">Activity_StartDateTime</span></code>
+for WQX3 responses) when present.</p></li>
+<li><p><strong>md</strong> (<a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.WQP_Metadata</span></code></a>) – Custom <code class="docutils literal notranslate"><span class="pre">dataretrieval</span></code> metadata object pertaining to the query.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get results within a radial distance of a point</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">wqp</span><span class="o">.</span><span class="n">get_results</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">lat</span><span class="o">=</span><span class="s2">"44.2"</span><span class="p">,</span> <span class="n">long</span><span class="o">=</span><span class="s2">"-88.9"</span><span class="p">,</span> <span class="n">within</span><span class="o">=</span><span class="s2">"0.5"</span>
+<span class="gp">... </span><span class="p">)</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get results within a bounding box</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">wqp</span><span class="o">.</span><span class="n">get_results</span><span class="p">(</span><span class="n">bBox</span><span class="o">=</span><span class="s2">"-92.8,44.2,-88.9,46.0"</span><span class="p">)</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get results using a new WQX3.0 profile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">wqp</span><span class="o">.</span><span class="n">get_results</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">legacy</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">siteid</span><span class="o">=</span><span class="s2">"UTAHDWQ_WQX-4993795"</span><span class="p">,</span> <span class="n">dataProfile</span><span class="o">=</span><span class="s2">"narrow"</span>
+<span class="gp">... </span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.wqp.what_activities">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.wqp.</span></span><span class="sig-name descname"><span class="pre">what_activities</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssl_check</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legacy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><span class="pre">WQP_Metadata</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#what_activities"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.what_activities" title="Link to this definition"></a></dt>
+<dd><p>Search WQP for activities within a region with specific data.</p>
+<p>Any WQP API parameter can be passed as a keyword argument to this function.
+More information about the API can be found at:
+<a class="reference external" href="https://www.waterqualitydata.us/#advanced=true">https://www.waterqualitydata.us/#advanced=true</a>
+or the beta version of the WQX3.0 API at:
+<a class="reference external" href="https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET">https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</a>
+or the Swagger documentation at:
+<a class="reference external" href="https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/">https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ssl_check</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to check the TLS certificate. Default is True.</p></li>
+<li><p><strong>legacy</strong> (<em>bool</em><em>, </em><em>optional</em>) – Return the legacy WQX data profile. Default is True.</p></li>
+<li><p><strong>**kwargs</strong> (<em>optional</em>) – Accepts the same parameters as <a class="reference internal" href="#dataretrieval.wqp.get_results" title="dataretrieval.wqp.get_results"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.get_results</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>df</strong> (<code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code>) – Formatted data returned from the API query.</p></li>
+<li><p><strong>md</strong> (<a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.WQP_Metadata</span></code></a>) – Custom metadata object pertaining to the query.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get activities within Washington D.C.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># during a specific time period</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">wqp</span><span class="o">.</span><span class="n">what_activities</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">statecode</span><span class="o">=</span><span class="s2">"US:11"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">startDateLo</span><span class="o">=</span><span class="s2">"12-30-2019"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">startDateHi</span><span class="o">=</span><span class="s2">"01-01-2020"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get activities within Washington D.C.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># using the WQX3.0 profile during a specific time period</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">wqp</span><span class="o">.</span><span class="n">what_activities</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">legacy</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">statecode</span><span class="o">=</span><span class="s2">"US:11"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">startDateLo</span><span class="o">=</span><span class="s2">"12-30-2019"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">startDateHi</span><span class="o">=</span><span class="s2">"01-01-2020"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.wqp.what_activity_metrics">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.wqp.</span></span><span class="sig-name descname"><span class="pre">what_activity_metrics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssl_check</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legacy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><span class="pre">WQP_Metadata</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#what_activity_metrics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.what_activity_metrics" title="Link to this definition"></a></dt>
+<dd><p>Search WQP for activity metrics within a region with specific data.</p>
+<p>Any WQP API parameter can be passed as a keyword argument to this function.
+More information about the API can be found at:
+<a class="reference external" href="https://www.waterqualitydata.us/#advanced=true">https://www.waterqualitydata.us/#advanced=true</a>
+or the beta version of the WQX3.0 API at:
+<a class="reference external" href="https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET">https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</a>
+or the Swagger documentation at:
+<a class="reference external" href="https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/">https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ssl_check</strong> (<em>bool</em>) – Whether to check the TLS certificate. Default is True.</p></li>
+<li><p><strong>legacy</strong> (<em>bool</em>) – Return the legacy WQX data profile. Default is True.</p></li>
+<li><p><strong>**kwargs</strong> (<em>optional</em>) – Accepts the same parameters as <a class="reference internal" href="#dataretrieval.wqp.get_results" title="dataretrieval.wqp.get_results"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.get_results</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>df</strong> (<code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code>) – Formatted data returned from the API query.</p></li>
+<li><p><strong>md</strong> (<a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.WQP_Metadata</span></code></a>) – Custom metadata object pertaining to the query.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get activity metrics for a state (North Dakota in this case)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># within a set time period</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">wqp</span><span class="o">.</span><span class="n">what_activity_metrics</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">statecode</span><span class="o">=</span><span class="s2">"US:38"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">startDateLo</span><span class="o">=</span><span class="s2">"07-01-2006"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">startDateHi</span><span class="o">=</span><span class="s2">"12-01-2006"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.wqp.what_detection_limits">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.wqp.</span></span><span class="sig-name descname"><span class="pre">what_detection_limits</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssl_check</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legacy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><span class="pre">WQP_Metadata</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#what_detection_limits"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.what_detection_limits" title="Link to this definition"></a></dt>
+<dd><p>Search WQP for result detection limits within a region with specific data.</p>
+<p>Any WQP API parameter can be passed as a keyword argument to this function.
+More information about the API can be found at:
+<a class="reference external" href="https://www.waterqualitydata.us/#advanced=true">https://www.waterqualitydata.us/#advanced=true</a>
+or the beta version of the WQX3.0 API at:
+<a class="reference external" href="https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET">https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</a>
+or the Swagger documentation at:
+<a class="reference external" href="https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/">https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ssl_check</strong> (<em>bool</em>) – Whether to check the TLS certificate. Default is True.</p></li>
+<li><p><strong>legacy</strong> (<em>bool</em>) – Return the legacy WQX data profile. Default is True.</p></li>
+<li><p><strong>**kwargs</strong> (<em>optional</em>) – Accepts the same parameters as <a class="reference internal" href="#dataretrieval.wqp.get_results" title="dataretrieval.wqp.get_results"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.get_results</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>df</strong> (<code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code>) – Formatted data returned from the API query.</p></li>
+<li><p><strong>md</strong> (<a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.WQP_Metadata</span></code></a>) – Custom metadata object pertaining to the query.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get detection limits for Nitrite measurements in Rhode Island</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># between specific dates</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">wqp</span><span class="o">.</span><span class="n">what_detection_limits</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">statecode</span><span class="o">=</span><span class="s2">"US:44"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">characteristicName</span><span class="o">=</span><span class="s2">"Nitrite"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">startDateLo</span><span class="o">=</span><span class="s2">"01-01-2021"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">startDateHi</span><span class="o">=</span><span class="s2">"02-20-2021"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.wqp.what_habitat_metrics">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.wqp.</span></span><span class="sig-name descname"><span class="pre">what_habitat_metrics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssl_check</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legacy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><span class="pre">WQP_Metadata</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#what_habitat_metrics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.what_habitat_metrics" title="Link to this definition"></a></dt>
+<dd><p>Search WQP for habitat metrics within a region with specific data.</p>
+<p>Any WQP API parameter can be passed as a keyword argument to this function.
+More information about the API can be found at:
+<a class="reference external" href="https://www.waterqualitydata.us/#advanced=true">https://www.waterqualitydata.us/#advanced=true</a>
+or the beta version of the WQX3.0 API at:
+<a class="reference external" href="https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET">https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</a>
+or the Swagger documentation at:
+<a class="reference external" href="https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/">https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ssl_check</strong> (<em>bool</em>) – Whether to check the TLS certificate. Default is True.</p></li>
+<li><p><strong>legacy</strong> (<em>bool</em>) – Return the legacy WQX data profile. Default is True.</p></li>
+<li><p><strong>**kwargs</strong> (<em>optional</em>) – Accepts the same parameters as <a class="reference internal" href="#dataretrieval.wqp.get_results" title="dataretrieval.wqp.get_results"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.get_results</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>df</strong> (<code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code>) – Formatted data returned from the API query.</p></li>
+<li><p><strong>md</strong> (<a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.WQP_Metadata</span></code></a>) – Custom metadata object pertaining to the query.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get habitat metrics for a state (Rhode Island in this case)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">wqp</span><span class="o">.</span><span class="n">what_habitat_metrics</span><span class="p">(</span><span class="n">statecode</span><span class="o">=</span><span class="s2">"US:44"</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.wqp.what_organizations">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.wqp.</span></span><span class="sig-name descname"><span class="pre">what_organizations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssl_check</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legacy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><span class="pre">WQP_Metadata</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#what_organizations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.what_organizations" title="Link to this definition"></a></dt>
+<dd><p>Search WQP for organizations within a region with specific data.</p>
+<p>Any WQP API parameter can be passed as a keyword argument to this function.
+More information about the API can be found at:
+<a class="reference external" href="https://www.waterqualitydata.us/#advanced=true">https://www.waterqualitydata.us/#advanced=true</a>
+or the beta version of the WQX3.0 API at:
+<a class="reference external" href="https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET">https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</a>
+or the Swagger documentation at:
+<a class="reference external" href="https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/">https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ssl_check</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to check the TLS certificate. Default is True.</p></li>
+<li><p><strong>legacy</strong> (<em>bool</em><em>, </em><em>optional</em>) – Return the legacy WQX data profile. Default is True.</p></li>
+<li><p><strong>**kwargs</strong> (<em>optional</em>) – Accepts the same parameters as <a class="reference internal" href="#dataretrieval.wqp.get_results" title="dataretrieval.wqp.get_results"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.get_results</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>df</strong> (<code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code>) – Formatted data returned from the API query.</p></li>
+<li><p><strong>md</strong> (<a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.WQP_Metadata</span></code></a>) – Custom metadata object pertaining to the query.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get all organizations in the WQP</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">wqp</span><span class="o">.</span><span class="n">what_organizations</span><span class="p">()</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.wqp.what_project_weights">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.wqp.</span></span><span class="sig-name descname"><span class="pre">what_project_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssl_check</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legacy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><span class="pre">WQP_Metadata</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#what_project_weights"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.what_project_weights" title="Link to this definition"></a></dt>
+<dd><p>Search WQP for project weights within a region with specific data.</p>
+<p>Any WQP API parameter can be passed as a keyword argument to this function.
+More information about the API can be found at:
+<a class="reference external" href="https://www.waterqualitydata.us/#advanced=true">https://www.waterqualitydata.us/#advanced=true</a>
+or the beta version of the WQX3.0 API at:
+<a class="reference external" href="https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET">https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</a>
+or the Swagger documentation at:
+<a class="reference external" href="https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/">https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ssl_check</strong> (<em>bool</em>) – Whether to check the TLS certificate. Default is True.</p></li>
+<li><p><strong>legacy</strong> (<em>bool</em>) – Return the legacy WQX data profile. Default is True.</p></li>
+<li><p><strong>**kwargs</strong> (<em>optional</em>) – Accepts the same parameters as <a class="reference internal" href="#dataretrieval.wqp.get_results" title="dataretrieval.wqp.get_results"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.get_results</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>df</strong> (<code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code>) – Formatted data returned from the API query.</p></li>
+<li><p><strong>md</strong> (<a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.WQP_Metadata</span></code></a>) – Custom metadata object pertaining to the query.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get project weights for a state (North Dakota in this case)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># within a set time period</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">wqp</span><span class="o">.</span><span class="n">what_project_weights</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">statecode</span><span class="o">=</span><span class="s2">"US:38"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">startDateLo</span><span class="o">=</span><span class="s2">"01-01-2006"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">startDateHi</span><span class="o">=</span><span class="s2">"01-01-2009"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.wqp.what_projects">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.wqp.</span></span><span class="sig-name descname"><span class="pre">what_projects</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssl_check</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legacy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><span class="pre">WQP_Metadata</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#what_projects"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.what_projects" title="Link to this definition"></a></dt>
+<dd><p>Search WQP for projects within a region with specific data.</p>
+<p>Any WQP API parameter can be passed as a keyword argument to this function.
+More information about the API can be found at:
+<a class="reference external" href="https://www.waterqualitydata.us/#advanced=true">https://www.waterqualitydata.us/#advanced=true</a>
+or the beta version of the WQX3.0 API at:
+<a class="reference external" href="https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET">https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</a>
+or the Swagger documentation at:
+<a class="reference external" href="https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/">https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ssl_check</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to check the TLS certificate. Default is True.</p></li>
+<li><p><strong>legacy</strong> (<em>bool</em><em>, </em><em>optional</em>) – Return the legacy WQX data profile. Default is True.</p></li>
+<li><p><strong>**kwargs</strong> (<em>optional</em>) – Accepts the same parameters as <a class="reference internal" href="#dataretrieval.wqp.get_results" title="dataretrieval.wqp.get_results"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.get_results</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>df</strong> (<code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code>) – Formatted data returned from the API query.</p></li>
+<li><p><strong>md</strong> (<a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.WQP_Metadata</span></code></a>) – Custom metadata object pertaining to the query.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get projects within a HUC region</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">wqp</span><span class="o">.</span><span class="n">what_projects</span><span class="p">(</span><span class="n">huc</span><span class="o">=</span><span class="s2">"19"</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.wqp.what_sites">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.wqp.</span></span><span class="sig-name descname"><span class="pre">what_sites</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssl_check</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legacy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><span class="pre">WQP_Metadata</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#what_sites"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.what_sites" title="Link to this definition"></a></dt>
+<dd><p>Search WQP for sites within a region with specific data.</p>
+<p>Any WQP API parameter can be passed as a keyword argument to this function.
+More information about the API can be found at:
+<a class="reference external" href="https://www.waterqualitydata.us/#advanced=true">https://www.waterqualitydata.us/#advanced=true</a>
+or the beta version of the WQX3.0 API at:
+<a class="reference external" href="https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET">https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</a>
+or the Swagger documentation at:
+<a class="reference external" href="https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/">https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ssl_check</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to check the TLS certificate. Default is True.</p></li>
+<li><p><strong>legacy</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, return the legacy WQX data profile and warn the user about
+the issues associated with it. If False, return the new WQX3.0
+profile when one is available. Defaults to True.</p></li>
+<li><p><strong>**kwargs</strong> (<em>optional</em>) – Accepts the same parameters as <a class="reference internal" href="#dataretrieval.wqp.get_results" title="dataretrieval.wqp.get_results"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.get_results</span></code></a></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>df</strong> (<code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code>) – Formatted data returned from the API query.</p></li>
+<li><p><strong>md</strong> (<a class="reference internal" href="#dataretrieval.wqp.WQP_Metadata" title="dataretrieval.wqp.WQP_Metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataretrieval.wqp.WQP_Metadata</span></code></a>) – Custom metadata object pertaining to the query.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Get sites within a radial distance of a point</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">dataretrieval</span><span class="o">.</span><span class="n">wqp</span><span class="o">.</span><span class="n">what_sites</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">lat</span><span class="o">=</span><span class="s2">"44.2"</span><span class="p">,</span> <span class="n">long</span><span class="o">=</span><span class="s2">"-88.9"</span><span class="p">,</span> <span class="n">within</span><span class="o">=</span><span class="s2">"2.5"</span>
+<span class="gp">... </span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.wqp.wqp_url">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.wqp.</span></span><span class="sig-name descname"><span class="pre">wqp_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">service</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#wqp_url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.wqp_url" title="Link to this definition"></a></dt>
+<dd><p>Construct the WQP URL for a given service.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dataretrieval.wqp.wqx3_url">
+<span class="sig-prename descclassname"><span class="pre">dataretrieval.wqp.</span></span><span class="sig-name descname"><span class="pre">wqx3_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">service</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../_modules/dataretrieval/wqp.html#wqx3_url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dataretrieval.wqp.wqx3_url" title="Link to this definition"></a></dt>
+<dd><p>Construct the WQP URL for a given WQX 3.0 service.</p>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="nwdc.html" class="btn btn-neutral float-left" title="dataretrieval.nwdc" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

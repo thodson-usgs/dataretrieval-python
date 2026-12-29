@@ -1,0 +1,198 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Datetime Information &mdash; dataretrieval 0.1.dev1+gb221e0a31 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f50d245b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Column Types and Memory" href="columntypes.html" />
+    <link rel="prev" title="Handling errors" href="errors.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            dataretrieval
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../meta/installing.html">Installation Guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">User Guide</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#contents">Contents</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="configuration.html">Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="errors.html">Handling errors</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Datetime Information</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#inspecting-timestamps">Inspecting Timestamps</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#daily-values">Daily values</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="columntypes.html">Column Types and Memory</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dataportals.html">Data Portals</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../examples/index.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meta/contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meta/license.html">License and Disclaimer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">API reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">dataretrieval</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">User Guide</a></li>
+      <li class="breadcrumb-item active">Datetime Information</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/userguide/timeconventions.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="datetime-information">
+<span id="timeconventions"></span><h1>Datetime Information<a class="headerlink" href="#datetime-information" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">dataretrieval</span></code> normalizes time data to UTC when converting Water Data API
+responses into data frames. The <code class="docutils literal notranslate"><span class="pre">time</span></code> column contains the timestamps; the
+dataframe itself uses a default integer index. For sub-daily data, such as
+continuous (instantaneous) values, <code class="docutils literal notranslate"><span class="pre">time</span></code> is a timezone-aware
+<code class="docutils literal notranslate"><span class="pre">datetime64[us,</span> <span class="pre">UTC]</span></code> column. Daily values represent a whole calendar day,
+so their <code class="docutils literal notranslate"><span class="pre">time</span></code> column is timezone-naive (dates only).</p>
+<p>The same rule applies to a getter’s date arguments (<code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">begin</span></code>,
+<code class="docutils literal notranslate"><span class="pre">end</span></code>, <code class="docutils literal notranslate"><span class="pre">datetime</span></code>, <code class="docutils literal notranslate"><span class="pre">last_modified</span></code>). As in pandas, a date or time without
+an offset is UTC, and the getter converts one with an offset to UTC, so
+<code class="docutils literal notranslate"><span class="pre">time=&quot;2024-03-01/2024-03-02&quot;</span></code> selects the same UTC days on every machine.
+For a local time, include the offset: <code class="docutils literal notranslate"><span class="pre">&quot;2024-03-01T00:00:00-06:00&quot;</span></code>.</p>
+<section id="inspecting-timestamps">
+<h2>Inspecting Timestamps<a class="headerlink" href="#inspecting-timestamps" title="Link to this heading"></a></h2>
+<p>For continuous data, the <code class="docutils literal notranslate"><span class="pre">time</span></code> column contains UTC-localized pandas
+timestamps.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval</span><span class="w"> </span><span class="kn">import</span> <span class="n">waterdata</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_continuous</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">monitoring_location_id</span><span class="o">=</span><span class="s2">"USGS-05427718"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">parameter_code</span><span class="o">=</span><span class="s2">"00060"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">time</span><span class="o">=</span><span class="s2">"2024-03-01/2024-03-02"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+<span class="go">0   2024-03-01 00:00:00+00:00</span>
+<span class="go">1   2024-03-01 00:15:00+00:00</span>
+<span class="go">2   2024-03-01 00:30:00+00:00</span>
+<span class="go">3   2024-03-01 00:45:00+00:00</span>
+<span class="go">4   2024-03-01 01:00:00+00:00</span>
+<span class="go">Name: time, dtype: datetime64[us, UTC]</span>
+</pre></div>
+</div>
+<p>Each timestamp has the format <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span> <span class="pre">HH:MM:SS+HH:MM</span></code>. Because the values
+are localized to UTC, the offset (<code class="docutils literal notranslate"><span class="pre">+HH:MM</span></code>) is <code class="docutils literal notranslate"><span class="pre">+00:00</span></code>. You can convert
+them to any local timezone with the pandas <code class="docutils literal notranslate"><span class="pre">.dt</span></code> accessor.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s2">"America/New_York"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+<span class="go">0   2024-02-29 19:00:00-05:00</span>
+<span class="go">1   2024-02-29 19:15:00-05:00</span>
+<span class="go">2   2024-02-29 19:30:00-05:00</span>
+<span class="go">3   2024-02-29 19:45:00-05:00</span>
+<span class="go">4   2024-02-29 20:00:00-05:00</span>
+<span class="go">Name: time, dtype: datetime64[us, America/New_York]</span>
+</pre></div>
+</div>
+<p>After conversion the timestamps have New York’s offset: <code class="docutils literal notranslate"><span class="pre">-05:00</span></code> during
+standard time, or <code class="docutils literal notranslate"><span class="pre">-04:00</span></code> during daylight saving time, since New York is 4
+or 5 hours behind UTC depending on the time of year. The first midnight-UTC
+reading falls on the previous calendar day (<code class="docutils literal notranslate"><span class="pre">2024-02-29</span></code>) once shifted
+into New York time.</p>
+</section>
+<section id="daily-values">
+<h2>Daily values<a class="headerlink" href="#daily-values" title="Link to this heading"></a></h2>
+<p>Daily data summarize a whole calendar day, so the <code class="docutils literal notranslate"><span class="pre">time</span></code> column is
+timezone-naive, with no offset.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">,</span> <span class="n">md</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_daily</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">monitoring_location_id</span><span class="o">=</span><span class="s2">"USGS-05427718"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">parameter_code</span><span class="o">=</span><span class="s2">"00060"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">time</span><span class="o">=</span><span class="s2">"2024-03-01/2024-03-05"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">df</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+<span class="go">0   2024-03-01</span>
+<span class="go">1   2024-03-02</span>
+<span class="go">2   2024-03-03</span>
+<span class="go">3   2024-03-04</span>
+<span class="go">4   2024-03-05</span>
+<span class="go">Name: time, dtype: datetime64[us]</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="errors.html" class="btn btn-neutral float-left" title="Handling errors" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="columntypes.html" class="btn btn-neutral float-right" title="Column Types and Memory" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

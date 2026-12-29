@@ -1,0 +1,1357 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dataretrieval.waterdata.time_series &mdash; dataretrieval 0.1.dev1+gb221e0a31 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=f50d245b"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            dataretrieval
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../meta/installing.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../userguide/index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../examples/index.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../architecture/index.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../meta/contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../meta/license.html">License and Disclaimer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../reference/index.html">API reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">dataretrieval</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">dataretrieval.waterdata.time_series</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for dataretrieval.waterdata.time_series</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Getters for observations that form a time series.</span>
+
+<span class="sd">Daily and continuous values, their most-recent counterparts, and the</span>
+<span class="sd">period-of-record statistics computed over them. What they share is shape: a</span>
+<span class="sd">monitoring location and a parameter, repeated over time.</span>
+
+<span class="sd">Metadata *about* these series (what a location measures, over what period)</span>
+<span class="sd">is in :mod:`~dataretrieval.waterdata.metadata`, so a caller can discover what</span>
+<span class="sd">exists before requesting the observations.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval.waterdata</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval.waterdata.utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">_get_args</span><span class="p">,</span>
+    <span class="n">_with_state</span><span class="p">,</span>
+    <span class="n">get_ogc_data</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval._response_metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseMetadata</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval.ogc.filters</span><span class="w"> </span><span class="kn">import</span> <span class="n">FILTER_LANG</span>
+
+
+<div class="viewcode-block" id="get_daily">
+<a class="viewcode-back" href="../../../reference/waterdata.html#dataretrieval.waterdata.get_daily">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_daily</span><span class="p">(</span>
+    <span class="n">monitoring_location_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">parameter_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">statistic_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">properties</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">time_series_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">daily_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">approval_status</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">unit_of_measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">qualifier</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">last_modified</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">skip_geometry</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">time</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">bbox</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="nb">filter</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">filter_lang</span><span class="p">:</span> <span class="n">FILTER_LANG</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">convert_type</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">max_rows</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">queryables</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">BaseMetadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Get daily values: one value per monitoring location, parameter, and day.</span>
+
+<span class="sd">    Throughout much of the history of the USGS, the primary water data available</span>
+<span class="sd">    was daily data collected manually at the monitoring location once each day.</span>
+<span class="sd">    With improved availability of computer storage and automated transmission of</span>
+<span class="sd">    data, the daily data published today are generally a statistical summary or</span>
+<span class="sd">    metric of the continuous data collected each day, such as the daily mean,</span>
+<span class="sd">    minimum, or maximum value. Daily data are automatically calculated from the</span>
+<span class="sd">    continuous data of the same parameter code and are described by parameter</span>
+<span class="sd">    code and a statistic code. These data have also been referred to as “daily</span>
+<span class="sd">    values” or “DV”.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    monitoring_location_id : string or iterable of strings, optional</span>
+<span class="sd">        A unique identifier representing a single monitoring location,</span>
+<span class="sd">        corresponding to the id field in the monitoring-locations endpoint. IDs</span>
+<span class="sd">        combine the agency code of the agency responsible for the monitoring</span>
+<span class="sd">        location (e.g. USGS) with the location's ID number (e.g. 02238500),</span>
+<span class="sd">        separated by a hyphen (e.g. USGS-02238500).</span>
+<span class="sd">    parameter_code : string or iterable of strings, optional</span>
+<span class="sd">        A 5-digit code identifying the constituent measured and the units of</span>
+<span class="sd">        measure. A complete list of parameter codes and associated groupings is</span>
+<span class="sd">        available at https://help.waterdata.usgs.gov/codes-and-parameters/parameters.</span>
+<span class="sd">    statistic_id : string or iterable of strings, optional</span>
+<span class="sd">        A code corresponding to the statistic an observation represents.</span>
+<span class="sd">        Example codes include 00001 (max), 00002 (min), and 00003 (mean).</span>
+<span class="sd">        A complete list of codes and their descriptions can be found at</span>
+<span class="sd">        https://help.waterdata.usgs.gov/code/stat_cd_nm_query?stat_nm_cd=%25&amp;fmt=html.</span>
+<span class="sd">    properties : string or iterable of strings, optional</span>
+<span class="sd">        The columns to return from the query.</span>
+<span class="sd">        Available options are: geometry, id, time_series_id,</span>
+<span class="sd">        monitoring_location_id, parameter_code, statistic_id, time, value,</span>
+<span class="sd">        unit_of_measure, approval_status, qualifier, last_modified</span>
+<span class="sd">    time_series_id : string or iterable of strings, optional</span>
+<span class="sd">        A unique identifier representing a single time series, corresponding to</span>
+<span class="sd">        the id field in the time-series-metadata endpoint.</span>
+<span class="sd">    daily_id : string or iterable of strings, optional</span>
+<span class="sd">        A universally unique identifier (UUID) representing a single version of</span>
+<span class="sd">        a record. The UUID is not stable over time: every time the record is</span>
+<span class="sd">        refreshed in our database, a new ID is generated. A refresh may happen</span>
+<span class="sd">        as part of normal operations and does not imply any change to the data</span>
+<span class="sd">        itself. To uniquely identify a single observation over time, compare the</span>
+<span class="sd">        time and time_series_id fields; each time series has only a single</span>
+<span class="sd">        observation at a given time.</span>
+<span class="sd">    approval_status : string or iterable of strings, optional</span>
+<span class="sd">        The approval status of each record: either "Approved", meaning</span>
+<span class="sd">        processing review has been completed and the data are approved for</span>
+<span class="sd">        publication, or "Provisional", meaning the data are subject to revision.</span>
+<span class="sd">        Some of the data you obtain from this U.S. Geological Survey database</span>
+<span class="sd">        may not have received Director's approval. Any such data values are</span>
+<span class="sd">        qualified as provisional and are subject to revision. Provisional data</span>
+<span class="sd">        are released on the condition that neither the USGS nor the United</span>
+<span class="sd">        States Government may be held liable for any damages resulting from</span>
+<span class="sd">        their use. For more information about provisional data, see</span>
+<span class="sd">        https://waterdata.usgs.gov/provisional-data-statement/.</span>
+<span class="sd">    unit_of_measure : string or iterable of strings, optional</span>
+<span class="sd">        A human-readable description of the units of measurement associated</span>
+<span class="sd">        with an observation.</span>
+<span class="sd">    qualifier : string or iterable of strings, optional</span>
+<span class="sd">        Any qualifiers associated with an observation, for instance whether a</span>
+<span class="sd">        sensor may have been impacted by ice or whether values were estimated.</span>
+<span class="sd">        Matches observations whose qualifiers are exactly these, in this order:</span>
+<span class="sd">        ``"ICE"`` matches ``["ICE"]`` but not ``["ESTIMATED", "ICE"]``.</span>
+<span class="sd">    value : string or iterable of strings, optional</span>
+<span class="sd">        The value of the observation. Values are transmitted as strings in</span>
+<span class="sd">        the JSON response format to preserve precision.</span>
+<span class="sd">    last_modified : string, optional</span>
+<span class="sd">        The last time a record was refreshed in our database. A refresh may</span>
+<span class="sd">        happen due to regular operational processes and does not necessarily</span>
+<span class="sd">        indicate that anything about the measurement has changed. You can query</span>
+<span class="sd">        this field using date-times or intervals, adhering to RFC 3339, or using</span>
+<span class="sd">        ISO 8601 duration objects. Intervals may be bounded or half-bounded</span>
+<span class="sd">        (double-dots at start or end). Only features whose last_modified</span>
+<span class="sd">        intersects the requested value are selected.</span>
+<span class="sd">        Examples:</span>
+
+<span class="sd">            * A date-time: "2018-02-12T23:20:50Z"</span>
+<span class="sd">            * A bounded interval: "2018-02-12T00:00:00Z/2018-03-18T12:31:12Z"</span>
+<span class="sd">            * Half-bounded intervals: "2018-02-12T00:00:00Z/.." or</span>
+<span class="sd">                "../2018-03-18T12:31:12Z"</span>
+<span class="sd">            * A list of two values: ["2018-02-12", "2018-03-18"], with None</span>
+<span class="sd">                for an open end: ["2018-02-12", None]</span>
+<span class="sd">            * Duration objects: "P1M" for data from the past month or</span>
+<span class="sd">                "PT36H" for the last 36 hours, or a ``datetime.timedelta``</span>
+
+<span class="sd">    skip_geometry : boolean, optional</span>
+<span class="sd">        If True, the response omits the geometry of each feature and the</span>
+<span class="sd">        returned object is a data frame with no spatial information. The USGS</span>
+<span class="sd">        Water Data APIs use camelCase "skipGeometry" in CQL2 queries.</span>
+<span class="sd">    time : string, optional</span>
+<span class="sd">        The date an observation represents. You can query this field using</span>
+<span class="sd">        date-times or intervals, adhering to RFC 3339, or using ISO 8601</span>
+<span class="sd">        duration objects. Intervals may be bounded or half-bounded (double-dots</span>
+<span class="sd">        at start or end). Only features whose time intersects the requested</span>
+<span class="sd">        value are selected. If a feature has multiple temporal properties, the</span>
+<span class="sd">        server decides whether to use a single property or all relevant ones to</span>
+<span class="sd">        determine the extent.</span>
+<span class="sd">        Examples:</span>
+
+<span class="sd">            * A date-time: "2018-02-12T23:20:50Z"</span>
+<span class="sd">            * A bounded interval: "2018-02-12T00:00:00Z/2018-03-18T12:31:12Z"</span>
+<span class="sd">            * Half-bounded intervals: "2018-02-12T00:00:00Z/.." or</span>
+<span class="sd">                "../2018-03-18T12:31:12Z"</span>
+<span class="sd">            * A list of two values: ["2018-02-12", "2018-03-18"], with None</span>
+<span class="sd">                for an open end: ["2018-02-12", None]</span>
+<span class="sd">            * Duration objects: "P1M" for data from the past month or</span>
+<span class="sd">                "PT36H" for the last 36 hours, or a ``datetime.timedelta``</span>
+
+<span class="sd">    bbox : list of numbers, optional</span>
+<span class="sd">        Only features whose geometry intersects the bounding box are selected.</span>
+<span class="sd">        The bounding box is provided as four or six numbers, depending on</span>
+<span class="sd">        whether the coordinate reference system includes a vertical axis (height</span>
+<span class="sd">        or depth). Coordinates are assumed to be in crs 4326. The expected</span>
+<span class="sd">        format is ``[xmin, ymin, xmax, ymax]``, i.e. ``[Western-most longitude,</span>
+<span class="sd">        Southern-most latitude, Eastern-most longitude, Northern-most</span>
+<span class="sd">        latitude]``.</span>
+<span class="sd">    limit : int, optional</span>
+<span class="sd">        The number of features returned in each page. The maximum allowable</span>
+<span class="sd">        limit is 50000; the default (None) requests that maximum. Set a lower</span>
+<span class="sd">        number if your internet connection is unreliable. This is a per-page size,</span>
+<span class="sd">        not a cap on the total result: a query matching more rows than ``limit``</span>
+<span class="sd">        still returns every matching row across multiple pages. Use ``max_rows``</span>
+<span class="sd">        to cap the total instead.</span>
+<span class="sd">    filter, filter_lang : optional</span>
+<span class="sd">        Server-side CQL filter passed through as the OGC ``filter`` /</span>
+<span class="sd">        ``filter-lang`` query parameters. See</span>
+<span class="sd">        :mod:`dataretrieval.ogc.filters` for syntax, auto-chunking,</span>
+<span class="sd">        and the lexicographic-comparison pitfall.</span>
+<span class="sd">    convert_type : boolean, optional</span>
+<span class="sd">        If True, converts columns to appropriate types.</span>
+<span class="sd">    max_rows : int, optional</span>
+<span class="sd">        Cap the total number of rows returned, stopping pagination early</span>
+<span class="sd">        instead of downloading the whole result. Unlike ``limit`` (the</span>
+<span class="sd">        per-page size), this bounds the total result across every page.</span>
+<span class="sd">        The default (None) follows pagination to completion.</span>
+<span class="sd">    **queryables : string or iterable of strings, optional</span>
+<span class="sd">        Any other queryable property of this collection, passed through as a</span>
+<span class="sd">        server-side filter. Call :func:`get_queryables` to see the queryables a</span>
+<span class="sd">        collection supports.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame`` or ``geopandas.GeoDataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md: :obj:`dataretrieval.utils.BaseMetadata`</span>
+<span class="sd">        A custom metadata object</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ChunkInterrupted</span>
+<span class="sd">        A transient failure (429 / 5xx / timeout) interrupted the request</span>
+<span class="sd">        after the built-in retries. Completed work is preserved; resume</span>
+<span class="sd">        with ``exc.call.resume()`` (see :doc:`/userguide/errors`).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get daily flow data from a single site</span>
+<span class="sd">        &gt;&gt;&gt; # over a yearlong period</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_daily(</span>
+<span class="sd">        ...     monitoring_location_id="USGS-02238500",</span>
+<span class="sd">        ...     parameter_code="00060",</span>
+<span class="sd">        ...     time="2021-01-01T00:00:00Z/2022-01-01T00:00:00Z",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # The last seven days, as an ISO 8601 duration</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_daily(</span>
+<span class="sd">        ...     monitoring_location_id="USGS-02238500",</span>
+<span class="sd">        ...     parameter_code="00060",</span>
+<span class="sd">        ...     time="P7D",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get approved daily flow data from multiple sites</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_daily(</span>
+<span class="sd">        ...     monitoring_location_id=["USGS-05114000", "USGS-09423350"],</span>
+<span class="sd">        ...     approval_status="Approved",</span>
+<span class="sd">        ...     time="2024-01-01/..",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get only the rows modified in the last 7 days, for incremental</span>
+<span class="sd">        &gt;&gt;&gt; # updates</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_daily(</span>
+<span class="sd">        ...     monitoring_location_id="USGS-02238500",</span>
+<span class="sd">        ...     parameter_code="00060",</span>
+<span class="sd">        ...     last_modified="P7D",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Chain queries: get the stream monitoring locations in a state,</span>
+<span class="sd">        &gt;&gt;&gt; # then their daily discharge for the last week. The location</span>
+<span class="sd">        &gt;&gt;&gt; # list can be hundreds of values long, so the request is split</span>
+<span class="sd">        &gt;&gt;&gt; # into chunks that keep each URL under the server's byte limit.</span>
+<span class="sd">        &gt;&gt;&gt; # The combined result is the same as for one request.</span>
+<span class="sd">        &gt;&gt;&gt; sites_df, _ = dataretrieval.waterdata.get_monitoring_locations(</span>
+<span class="sd">        ...     state="Ohio",</span>
+<span class="sd">        ...     site_type="Stream",</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_daily(</span>
+<span class="sd">        ...     monitoring_location_id=sites_df["monitoring_location_id"].tolist(),</span>
+<span class="sd">        ...     parameter_code="00060",</span>
+<span class="sd">        ...     time="P7D",</span>
+<span class="sd">        ... )</span>
+<span class="sd">    """</span>
+    <span class="n">collection</span> <span class="o">=</span> <span class="s2">"daily"</span>
+
+    <span class="c1"># Build argument dictionary, omitting None values</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">_get_args</span><span class="p">(</span><span class="nb">locals</span><span class="p">(),</span> <span class="n">exclude</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_rows"</span><span class="p">})</span>
+
+    <span class="k">return</span> <span class="n">get_ogc_data</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">collection</span><span class="p">,</span> <span class="n">max_rows</span><span class="o">=</span><span class="n">max_rows</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_continuous">
+<a class="viewcode-back" href="../../../reference/waterdata.html#dataretrieval.waterdata.get_continuous">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_continuous</span><span class="p">(</span>
+    <span class="n">monitoring_location_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">parameter_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">statistic_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">properties</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">time_series_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">continuous_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">approval_status</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">unit_of_measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">qualifier</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">last_modified</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">time</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="nb">filter</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">filter_lang</span><span class="p">:</span> <span class="n">FILTER_LANG</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">convert_type</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">max_rows</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">method_category</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">skip_geometry</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">bbox</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">queryables</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">BaseMetadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Get continuous sensor observations, typically at a 15-minute interval.</span>
+
+<span class="sd">    This is an early version of the continuous endpoint that is feature-complete</span>
+<span class="sd">    and is being made available for limited use. If the "time" input is left</span>
+<span class="sd">    blank, the service returns the most recent year of measurements. Users may</span>
+<span class="sd">    request no more than three years of data with each function call.</span>
+
+<span class="sd">    Continuous data are collected at a high frequency, typically 15-minute</span>
+<span class="sd">    intervals. Depending on the monitoring location, the data may be transmitted</span>
+<span class="sd">    automatically via telemetry and be available on WDFN within minutes of</span>
+<span class="sd">    collection. Delivery may be delayed where the monitoring location cannot</span>
+<span class="sd">    transmit data automatically. Continuous data are described by parameter name</span>
+<span class="sd">    and parameter code (pcode). These data might also be referred to as</span>
+<span class="sd">    "instantaneous values" or "IV".</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    monitoring_location_id : string or iterable of strings, optional</span>
+<span class="sd">        A unique identifier representing a single monitoring location,</span>
+<span class="sd">        corresponding to the id field in the monitoring-locations endpoint. IDs</span>
+<span class="sd">        combine the agency code of the agency responsible for the monitoring</span>
+<span class="sd">        location (e.g. USGS) with the location's ID number (e.g. 02238500),</span>
+<span class="sd">        separated by a hyphen (e.g. USGS-02238500).</span>
+<span class="sd">    parameter_code : string or iterable of strings, optional</span>
+<span class="sd">        A 5-digit code identifying the constituent measured and the units of</span>
+<span class="sd">        measure. A complete list of parameter codes and associated groupings is</span>
+<span class="sd">        available at https://help.waterdata.usgs.gov/codes-and-parameters/parameters.</span>
+<span class="sd">    statistic_id : string or iterable of strings, optional</span>
+<span class="sd">        A code corresponding to the statistic an observation represents.</span>
+<span class="sd">        Continuous data are nearly always associated with statistic id</span>
+<span class="sd">        00011. Using a different code (such as 00003 for mean) will</span>
+<span class="sd">        typically return no results. A complete list of codes and their</span>
+<span class="sd">        descriptions can be found at</span>
+<span class="sd">        https://help.waterdata.usgs.gov/code/stat_cd_nm_query?stat_nm_cd=%25&amp;fmt=html.</span>
+<span class="sd">    properties : string or iterable of strings, optional</span>
+<span class="sd">        The columns to return from the query.</span>
+<span class="sd">        Available options are: geometry, id, time_series_id,</span>
+<span class="sd">        monitoring_location_id, parameter_code, statistic_id, time, value,</span>
+<span class="sd">        unit_of_measure, approval_status, qualifier, method_category,</span>
+<span class="sd">        last_modified</span>
+<span class="sd">    time_series_id : string or iterable of strings, optional</span>
+<span class="sd">        A unique identifier representing a single time series, corresponding to</span>
+<span class="sd">        the id field in the time-series-metadata endpoint.</span>
+<span class="sd">    continuous_id : string or iterable of strings, optional</span>
+<span class="sd">        A universally unique identifier (UUID) representing a single version of</span>
+<span class="sd">        a record. The UUID is not stable over time: every time the record is</span>
+<span class="sd">        refreshed in our database, a new ID is generated. A refresh may happen</span>
+<span class="sd">        as part of normal operations and does not imply any change to the data</span>
+<span class="sd">        itself. To uniquely identify a single observation over time, compare the</span>
+<span class="sd">        time and time_series_id fields; each time series has only a single</span>
+<span class="sd">        observation at a given time.</span>
+<span class="sd">    approval_status : string or iterable of strings, optional</span>
+<span class="sd">        The approval status of each record: either "Approved", meaning</span>
+<span class="sd">        processing review has been completed and the data are approved for</span>
+<span class="sd">        publication, or "Provisional", meaning the data are subject to revision.</span>
+<span class="sd">        Some of the data you obtain from this U.S. Geological Survey database</span>
+<span class="sd">        may not have received Director's approval. Any such data values are</span>
+<span class="sd">        qualified as provisional and are subject to revision. Provisional data</span>
+<span class="sd">        are released on the condition that neither the USGS nor the United</span>
+<span class="sd">        States Government may be held liable for any damages resulting from</span>
+<span class="sd">        their use. For more information about provisional data, see</span>
+<span class="sd">        https://waterdata.usgs.gov/provisional-data-statement/.</span>
+<span class="sd">    unit_of_measure : string or iterable of strings, optional</span>
+<span class="sd">        A human-readable description of the units of measurement associated</span>
+<span class="sd">        with an observation.</span>
+<span class="sd">    qualifier : string or iterable of strings, optional</span>
+<span class="sd">        Any qualifiers associated with an observation, for instance whether a</span>
+<span class="sd">        sensor may have been impacted by ice or whether values were estimated.</span>
+<span class="sd">        Matches observations whose qualifiers are exactly these, in this order:</span>
+<span class="sd">        ``"ICE"`` matches ``["ICE"]`` but not ``["ESTIMATED", "ICE"]``.</span>
+<span class="sd">    method_category : string or iterable of strings, optional</span>
+<span class="sd">        The RLMS method category code for the method in effect over the</span>
+<span class="sd">        observation's interval: "STNRD" (standardized, with known uncertainty</span>
+<span class="sd">        and full QA/QC), "LMTUS" (limited use: a modified or externally</span>
+<span class="sd">        sourced method), "EXPER" (experimental), or "UNKWN" (unknown).</span>
+<span class="sd">        Null for time series that have not been categorized.</span>
+<span class="sd">    value : string or iterable of strings, optional</span>
+<span class="sd">        The value of the observation. Values are transmitted as strings in</span>
+<span class="sd">        the JSON response format to preserve precision.</span>
+<span class="sd">    last_modified : string, optional</span>
+<span class="sd">        The last time a record was refreshed in our database. A refresh may</span>
+<span class="sd">        happen due to regular operational processes and does not necessarily</span>
+<span class="sd">        indicate that anything about the measurement has changed. You can query</span>
+<span class="sd">        this field using date-times or intervals, adhering to RFC 3339, or using</span>
+<span class="sd">        ISO 8601 duration objects. Intervals may be bounded or half-bounded</span>
+<span class="sd">        (double-dots at start or end). Only features whose last_modified</span>
+<span class="sd">        intersects the requested value are selected.</span>
+<span class="sd">        Examples:</span>
+
+<span class="sd">            * A date-time: "2018-02-12T23:20:50Z"</span>
+<span class="sd">            * A bounded interval: "2018-02-12T00:00:00Z/2018-03-18T12:31:12Z"</span>
+<span class="sd">            * Half-bounded intervals: "2018-02-12T00:00:00Z/.." or</span>
+<span class="sd">                "../2018-03-18T12:31:12Z"</span>
+<span class="sd">            * A list of two values: ["2018-02-12", "2018-03-18"], with None</span>
+<span class="sd">                for an open end: ["2018-02-12", None]</span>
+<span class="sd">            * Duration objects: "P1M" for data from the past month or</span>
+<span class="sd">                "PT36H" for the last 36 hours, or a ``datetime.timedelta``</span>
+
+<span class="sd">    time : string, optional</span>
+<span class="sd">        The date an observation represents. You can query this field using</span>
+<span class="sd">        date-times or intervals, adhering to RFC 3339, or using ISO 8601</span>
+<span class="sd">        duration objects. Intervals may be bounded or half-bounded (double-dots</span>
+<span class="sd">        at start or end). Only features whose time intersects the requested</span>
+<span class="sd">        value are selected. If a feature has multiple temporal properties, the</span>
+<span class="sd">        server decides whether to use a single property or all relevant ones to</span>
+<span class="sd">        determine the extent.</span>
+<span class="sd">        Examples:</span>
+
+<span class="sd">            * A date-time: "2018-02-12T23:20:50Z"</span>
+<span class="sd">            * A bounded interval: "2018-02-12T00:00:00Z/2018-03-18T12:31:12Z"</span>
+<span class="sd">            * Half-bounded intervals: "2018-02-12T00:00:00Z/.." or</span>
+<span class="sd">                "../2018-03-18T12:31:12Z"</span>
+<span class="sd">            * A list of two values: ["2018-02-12", "2018-03-18"], with None</span>
+<span class="sd">                for an open end: ["2018-02-12", None]</span>
+<span class="sd">            * Duration objects: "P1M" for data from the past month or</span>
+<span class="sd">                "PT36H" for the last 36 hours, or a ``datetime.timedelta``</span>
+
+<span class="sd">    limit : int, optional</span>
+<span class="sd">        The number of features returned in each page. The maximum allowable</span>
+<span class="sd">        limit is 10000; the default (None) requests that maximum. Set a lower</span>
+<span class="sd">        number if your internet connection is unreliable. This is a per-page size,</span>
+<span class="sd">        not a cap on the total result: a query matching more rows than ``limit``</span>
+<span class="sd">        still returns every matching row across multiple pages. Use ``max_rows``</span>
+<span class="sd">        to cap the total instead.</span>
+<span class="sd">    filter, filter_lang : optional</span>
+<span class="sd">        Server-side CQL filter passed through as the OGC ``filter`` /</span>
+<span class="sd">        ``filter-lang`` query parameters. See</span>
+<span class="sd">        :mod:`dataretrieval.ogc.filters` for syntax, auto-chunking,</span>
+<span class="sd">        and the lexicographic-comparison pitfall.</span>
+<span class="sd">    convert_type : boolean, optional</span>
+<span class="sd">        If True, converts columns to appropriate types.</span>
+<span class="sd">    max_rows : int, optional</span>
+<span class="sd">        Cap the total number of rows returned, stopping pagination early</span>
+<span class="sd">        instead of downloading the whole result. Unlike ``limit`` (the</span>
+<span class="sd">        per-page size), this bounds the total result across every page.</span>
+<span class="sd">        The default (None) follows pagination to completion.</span>
+<span class="sd">    skip_geometry : boolean, optional</span>
+<span class="sd">        If True, the response omits the geometry of each feature (the point</span>
+<span class="sd">        location of its monitoring location) and the returned object is a data</span>
+<span class="sd">        frame with no spatial information. The USGS Water Data APIs use</span>
+<span class="sd">        camelCase "skipGeometry" in CQL2 queries.</span>
+<span class="sd">    bbox : list of numbers, optional</span>
+<span class="sd">        Only features whose geometry intersects the bounding box are selected.</span>
+<span class="sd">        The bounding box is provided as four or six numbers, depending on</span>
+<span class="sd">        whether the coordinate reference system includes a vertical axis (height</span>
+<span class="sd">        or depth). Coordinates are assumed to be in crs 4326. The expected</span>
+<span class="sd">        format is ``[xmin, ymin, xmax, ymax]``, i.e. ``[Western-most longitude,</span>
+<span class="sd">        Southern-most latitude, Eastern-most longitude, Northern-most</span>
+<span class="sd">        latitude]``.</span>
+<span class="sd">    **queryables : string or iterable of strings, optional</span>
+<span class="sd">        Any other queryable property of this collection, passed through as a</span>
+<span class="sd">        server-side filter. Call :func:`get_queryables` to see the queryables a</span>
+<span class="sd">        collection supports.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame`` or ``geopandas.GeoDataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md: :obj:`dataretrieval.utils.BaseMetadata`</span>
+<span class="sd">        A custom metadata object</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ChunkInterrupted</span>
+<span class="sd">        A transient failure (429 / 5xx / timeout) interrupted the request</span>
+<span class="sd">        after the built-in retries. Completed work is preserved; resume</span>
+<span class="sd">        with ``exc.call.resume()`` (see :doc:`/userguide/errors`).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get instantaneous gage height data from a</span>
+<span class="sd">        &gt;&gt;&gt; # single site from a single year</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_continuous(</span>
+<span class="sd">        ...     monitoring_location_id="USGS-02238500",</span>
+<span class="sd">        ...     parameter_code="00065",</span>
+<span class="sd">        ...     time="2021-01-01T00:00:00Z/2022-01-01T00:00:00Z",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get several disjoint time windows in one call with a CQL</span>
+<span class="sd">        &gt;&gt;&gt; # ``filter``. See ``dataretrieval.ogc.filters`` for the</span>
+<span class="sd">        &gt;&gt;&gt; # full grammar, auto-chunking, and pitfalls.</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_continuous(</span>
+<span class="sd">        ...     monitoring_location_id="USGS-02238500",</span>
+<span class="sd">        ...     parameter_code="00060",</span>
+<span class="sd">        ...     filter=(</span>
+<span class="sd">        ...         "(time &gt;= '2023-06-01T12:00:00Z' "</span>
+<span class="sd">        ...         "AND time &lt;= '2023-06-01T13:00:00Z') "</span>
+<span class="sd">        ...         "OR (time &gt;= '2023-06-15T12:00:00Z' "</span>
+<span class="sd">        ...         "AND time &lt;= '2023-06-15T13:00:00Z')"</span>
+<span class="sd">        ...     ),</span>
+<span class="sd">        ...     filter_lang="cql-text",</span>
+<span class="sd">        ... )</span>
+<span class="sd">    """</span>
+    <span class="n">collection</span> <span class="o">=</span> <span class="s2">"continuous"</span>
+
+    <span class="c1"># Build argument dictionary, omitting None values</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">_get_args</span><span class="p">(</span><span class="nb">locals</span><span class="p">(),</span> <span class="n">exclude</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_rows"</span><span class="p">})</span>
+
+    <span class="k">return</span> <span class="n">get_ogc_data</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">collection</span><span class="p">,</span> <span class="n">max_rows</span><span class="o">=</span><span class="n">max_rows</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_latest_continuous">
+<a class="viewcode-back" href="../../../reference/waterdata.html#dataretrieval.waterdata.get_latest_continuous">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_latest_continuous</span><span class="p">(</span>
+    <span class="n">monitoring_location_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">parameter_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">statistic_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">properties</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">time_series_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">latest_continuous_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">approval_status</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">unit_of_measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">qualifier</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">last_modified</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">skip_geometry</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">time</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">bbox</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="nb">filter</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">filter_lang</span><span class="p">:</span> <span class="n">FILTER_LANG</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">convert_type</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">max_rows</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">method_category</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">queryables</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">BaseMetadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Get only the most recent observation of each continuous time series.</span>
+
+<span class="sd">    Use this for a current-conditions view; use :func:`get_continuous` for a</span>
+<span class="sd">    history.</span>
+
+<span class="sd">    Continuous data are collected via automated sensors installed at a</span>
+<span class="sd">    monitoring location, at a high frequency and often at a fixed 15-minute</span>
+<span class="sd">    interval. Depending on the monitoring location, the data may be transmitted</span>
+<span class="sd">    automatically via telemetry and be available on WDFN within minutes of</span>
+<span class="sd">    collection. Delivery may be delayed where the monitoring location cannot</span>
+<span class="sd">    transmit data automatically. Continuous data are described by parameter name</span>
+<span class="sd">    and parameter code. These data might also be referred to as "instantaneous</span>
+<span class="sd">    values" or "IV".</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    monitoring_location_id : string or iterable of strings, optional</span>
+<span class="sd">        A unique identifier representing a single monitoring location,</span>
+<span class="sd">        corresponding to the id field in the monitoring-locations endpoint. IDs</span>
+<span class="sd">        combine the agency code of the agency responsible for the monitoring</span>
+<span class="sd">        location (e.g. USGS) with the location's ID number (e.g. 02238500),</span>
+<span class="sd">        separated by a hyphen (e.g. USGS-02238500).</span>
+<span class="sd">    parameter_code : string or iterable of strings, optional</span>
+<span class="sd">        A 5-digit code identifying the constituent measured and the units of</span>
+<span class="sd">        measure. A complete list of parameter codes and associated groupings is</span>
+<span class="sd">        available at https://help.waterdata.usgs.gov/codes-and-parameters/parameters.</span>
+<span class="sd">    statistic_id : string or iterable of strings, optional</span>
+<span class="sd">        A code corresponding to the statistic an observation represents.</span>
+<span class="sd">        Example codes include 00001 (max), 00002 (min), and 00003 (mean).</span>
+<span class="sd">        A complete list of codes and their descriptions can be found at</span>
+<span class="sd">        https://help.waterdata.usgs.gov/code/stat_cd_nm_query?stat_nm_cd=%25&amp;fmt=html.</span>
+<span class="sd">    properties : string or iterable of strings, optional</span>
+<span class="sd">        The columns to return from the query. Available</span>
+<span class="sd">        options are: geometry, id, time_series_id, monitoring_location_id,</span>
+<span class="sd">        parameter_code, statistic_id, time, value, unit_of_measure,</span>
+<span class="sd">        approval_status, qualifier, method_category, last_modified</span>
+<span class="sd">    time_series_id : string or iterable of strings, optional</span>
+<span class="sd">        A unique identifier representing a single time series, corresponding to</span>
+<span class="sd">        the id field in the time-series-metadata endpoint.</span>
+<span class="sd">    latest_continuous_id : string or iterable of strings, optional</span>
+<span class="sd">        A universally unique identifier (UUID) representing a single version of</span>
+<span class="sd">        a record. The UUID is not stable over time: every time the record is</span>
+<span class="sd">        refreshed in our database, a new ID is generated. A refresh may happen</span>
+<span class="sd">        as part of normal operations and does not imply any change to the data</span>
+<span class="sd">        itself. To uniquely identify a single observation over time, compare the</span>
+<span class="sd">        time and time_series_id fields; each time series has only a single</span>
+<span class="sd">        observation at a given time.</span>
+<span class="sd">    approval_status : string or iterable of strings, optional</span>
+<span class="sd">        The approval status of each record: either "Approved", meaning</span>
+<span class="sd">        processing review has been completed and the data are approved for</span>
+<span class="sd">        publication, or "Provisional", meaning the data are subject to revision.</span>
+<span class="sd">        Some of the data you obtain from this U.S. Geological Survey database</span>
+<span class="sd">        may not have received Director's approval. Any such data values are</span>
+<span class="sd">        qualified as provisional and are subject to revision. Provisional data</span>
+<span class="sd">        are released on the condition that neither the USGS nor the United</span>
+<span class="sd">        States Government may be held liable for any damages resulting from</span>
+<span class="sd">        their use. For more information about provisional data, see</span>
+<span class="sd">        https://waterdata.usgs.gov/provisional-data-statement/.</span>
+<span class="sd">    unit_of_measure : string or iterable of strings, optional</span>
+<span class="sd">        A human-readable description of the units of measurement associated</span>
+<span class="sd">        with an observation.</span>
+<span class="sd">    qualifier : string or iterable of strings, optional</span>
+<span class="sd">        Any qualifiers associated with an observation, for instance whether a</span>
+<span class="sd">        sensor may have been impacted by ice or whether values were estimated.</span>
+<span class="sd">        Matches observations whose qualifiers are exactly these, in this order:</span>
+<span class="sd">        ``"ICE"`` matches ``["ICE"]`` but not ``["ESTIMATED", "ICE"]``.</span>
+<span class="sd">    method_category : string or iterable of strings, optional</span>
+<span class="sd">        The RLMS method category code for the method in effect over the</span>
+<span class="sd">        observation's interval: "STNRD" (standardized, with known uncertainty</span>
+<span class="sd">        and full QA/QC), "LMTUS" (limited use: a modified or externally</span>
+<span class="sd">        sourced method), "EXPER" (experimental), or "UNKWN" (unknown).</span>
+<span class="sd">        Null for time series that have not been categorized.</span>
+<span class="sd">    value : string or iterable of strings, optional</span>
+<span class="sd">        The value of the observation. Values are transmitted as strings in</span>
+<span class="sd">        the JSON response format to preserve precision.</span>
+<span class="sd">    last_modified : string, optional</span>
+<span class="sd">        The last time a record was refreshed in our database. A refresh may</span>
+<span class="sd">        happen due to regular operational processes and does not necessarily</span>
+<span class="sd">        indicate that anything about the measurement has changed. You can query</span>
+<span class="sd">        this field using date-times or intervals, adhering to RFC 3339, or using</span>
+<span class="sd">        ISO 8601 duration objects. Intervals may be bounded or half-bounded</span>
+<span class="sd">        (double-dots at start or end). Only features whose last_modified</span>
+<span class="sd">        intersects the requested value are selected.</span>
+<span class="sd">        Examples:</span>
+
+<span class="sd">            * A date-time: "2018-02-12T23:20:50Z"</span>
+<span class="sd">            * A bounded interval: "2018-02-12T00:00:00Z/2018-03-18T12:31:12Z"</span>
+<span class="sd">            * Half-bounded intervals: "2018-02-12T00:00:00Z/.." or</span>
+<span class="sd">                "../2018-03-18T12:31:12Z"</span>
+<span class="sd">            * A list of two values: ["2018-02-12", "2018-03-18"], with None</span>
+<span class="sd">                for an open end: ["2018-02-12", None]</span>
+<span class="sd">            * Duration objects: "P1M" for data from the past month or</span>
+<span class="sd">                "PT36H" for the last 36 hours, or a ``datetime.timedelta``</span>
+
+<span class="sd">    skip_geometry : boolean, optional</span>
+<span class="sd">        If True, the response omits the geometry of each feature and the</span>
+<span class="sd">        returned object is a data frame with no spatial information. The USGS</span>
+<span class="sd">        Water Data APIs use camelCase "skipGeometry" in CQL2 queries.</span>
+<span class="sd">    time : string, optional</span>
+<span class="sd">        The date an observation represents. You can query this field using</span>
+<span class="sd">        date-times or intervals, adhering to RFC 3339, or using ISO 8601</span>
+<span class="sd">        duration objects. Intervals may be bounded or half-bounded (double-dots</span>
+<span class="sd">        at start or end). Only features whose time intersects the requested</span>
+<span class="sd">        value are selected. If a feature has multiple temporal properties, the</span>
+<span class="sd">        server decides whether to use a single property or all relevant ones to</span>
+<span class="sd">        determine the extent.</span>
+<span class="sd">        Examples:</span>
+
+<span class="sd">            * A date-time: "2018-02-12T23:20:50Z"</span>
+<span class="sd">            * A bounded interval: "2018-02-12T00:00:00Z/2018-03-18T12:31:12Z"</span>
+<span class="sd">            * Half-bounded intervals: "2018-02-12T00:00:00Z/.." or</span>
+<span class="sd">                "../2018-03-18T12:31:12Z"</span>
+<span class="sd">            * A list of two values: ["2018-02-12", "2018-03-18"], with None</span>
+<span class="sd">                for an open end: ["2018-02-12", None]</span>
+<span class="sd">            * Duration objects: "P1M" for data from the past month or</span>
+<span class="sd">                "PT36H" for the last 36 hours, or a ``datetime.timedelta``</span>
+
+<span class="sd">    bbox : list of numbers, optional</span>
+<span class="sd">        Only features whose geometry intersects the bounding box are selected.</span>
+<span class="sd">        The bounding box is provided as four or six numbers, depending on</span>
+<span class="sd">        whether the coordinate reference system includes a vertical axis (height</span>
+<span class="sd">        or depth). Coordinates are assumed to be in crs 4326. The expected</span>
+<span class="sd">        format is ``[xmin, ymin, xmax, ymax]``, i.e. ``[Western-most longitude,</span>
+<span class="sd">        Southern-most latitude, Eastern-most longitude, Northern-most</span>
+<span class="sd">        latitude]``.</span>
+<span class="sd">    limit : int, optional</span>
+<span class="sd">        The number of features returned in each page. The maximum allowable</span>
+<span class="sd">        limit is 50000; the default (None) requests that maximum. Set a lower</span>
+<span class="sd">        number if your internet connection is unreliable. This is a per-page size,</span>
+<span class="sd">        not a cap on the total result: a query matching more rows than ``limit``</span>
+<span class="sd">        still returns every matching row across multiple pages. Use ``max_rows``</span>
+<span class="sd">        to cap the total instead.</span>
+<span class="sd">    filter, filter_lang : optional</span>
+<span class="sd">        Server-side CQL filter passed through as the OGC ``filter`` /</span>
+<span class="sd">        ``filter-lang`` query parameters. See</span>
+<span class="sd">        :mod:`dataretrieval.ogc.filters` for syntax, auto-chunking,</span>
+<span class="sd">        and the lexicographic-comparison pitfall.</span>
+<span class="sd">    convert_type : boolean, optional</span>
+<span class="sd">        If True, converts columns to appropriate types.</span>
+<span class="sd">    max_rows : int, optional</span>
+<span class="sd">        Cap the total number of rows returned, stopping pagination early</span>
+<span class="sd">        instead of downloading the whole result. Unlike ``limit`` (the</span>
+<span class="sd">        per-page size), this bounds the total result across every page.</span>
+<span class="sd">        The default (None) follows pagination to completion.</span>
+<span class="sd">    **queryables : string or iterable of strings, optional</span>
+<span class="sd">        Any other queryable property of this collection, passed through as a</span>
+<span class="sd">        server-side filter. Call :func:`get_queryables` to see the queryables a</span>
+<span class="sd">        collection supports.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame`` or ``geopandas.GeoDataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md: :obj:`dataretrieval.utils.BaseMetadata`</span>
+<span class="sd">        A custom metadata object</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ChunkInterrupted</span>
+<span class="sd">        A transient failure (429 / 5xx / timeout) interrupted the request</span>
+<span class="sd">        after the built-in retries. Completed work is preserved; resume</span>
+<span class="sd">        with ``exc.call.resume()`` (see :doc:`/userguide/errors`).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get latest flow data from a single site</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_latest_continuous(</span>
+<span class="sd">        ...     monitoring_location_id="USGS-02238500", parameter_code="00060"</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Restrict to the last 7 days; sites with no observation in that</span>
+<span class="sd">        &gt;&gt;&gt; # window are dropped instead of returned with stale values</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_latest_continuous(</span>
+<span class="sd">        ...     monitoring_location_id="USGS-02238500",</span>
+<span class="sd">        ...     parameter_code="00060",</span>
+<span class="sd">        ...     time="P7D",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get only the rows modified in the last 7 days, for two</span>
+<span class="sd">        &gt;&gt;&gt; # monitoring locations and two parameters</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_latest_continuous(</span>
+<span class="sd">        ...     monitoring_location_id=["USGS-451605097071701", "USGS-14181500"],</span>
+<span class="sd">        ...     parameter_code=["00060", "72019"],</span>
+<span class="sd">        ...     last_modified="P7D",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get latest continuous measurements for multiple sites</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_latest_continuous(</span>
+<span class="sd">        ...     monitoring_location_id=["USGS-05114000", "USGS-09423350"]</span>
+<span class="sd">        ... )</span>
+<span class="sd">    """</span>
+    <span class="n">collection</span> <span class="o">=</span> <span class="s2">"latest-continuous"</span>
+
+    <span class="c1"># Build argument dictionary, omitting None values</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">_get_args</span><span class="p">(</span><span class="nb">locals</span><span class="p">(),</span> <span class="n">exclude</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_rows"</span><span class="p">})</span>
+
+    <span class="k">return</span> <span class="n">get_ogc_data</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">collection</span><span class="p">,</span> <span class="n">max_rows</span><span class="o">=</span><span class="n">max_rows</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_latest_daily">
+<a class="viewcode-back" href="../../../reference/waterdata.html#dataretrieval.waterdata.get_latest_daily">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_latest_daily</span><span class="p">(</span>
+    <span class="n">monitoring_location_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">parameter_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">statistic_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">properties</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">time_series_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">latest_daily_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">approval_status</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">unit_of_measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">qualifier</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">last_modified</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">skip_geometry</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">time</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">bbox</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="nb">filter</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">filter_lang</span><span class="p">:</span> <span class="n">FILTER_LANG</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">convert_type</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">max_rows</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">queryables</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">BaseMetadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Get only the most recent daily value of each time series.</span>
+
+<span class="sd">    Use this for a current-conditions view; use :func:`get_daily` for a</span>
+<span class="sd">    history.</span>
+
+<span class="sd">    Daily data provide one data value to represent water conditions for the day.</span>
+<span class="sd">    Throughout much of the history of the USGS, the primary water data available</span>
+<span class="sd">    was daily data collected manually at the monitoring location once each day.</span>
+<span class="sd">    With improved availability of computer storage and automated transmission of</span>
+<span class="sd">    data, the daily data published today are generally a statistical summary or</span>
+<span class="sd">    metric of the continuous data collected each day, such as the daily mean,</span>
+<span class="sd">    minimum, or maximum value. Daily data are automatically calculated from the</span>
+<span class="sd">    continuous data of the same parameter code and are described by parameter</span>
+<span class="sd">    code and a statistic code. These data have also been referred to as “daily</span>
+<span class="sd">    values” or “DV”.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    monitoring_location_id : string or iterable of strings, optional</span>
+<span class="sd">        A unique identifier representing a single monitoring location,</span>
+<span class="sd">        corresponding to the id field in the monitoring-locations endpoint. IDs</span>
+<span class="sd">        combine the agency code of the agency responsible for the monitoring</span>
+<span class="sd">        location (e.g. USGS) with the location's ID number (e.g. 02238500),</span>
+<span class="sd">        separated by a hyphen (e.g. USGS-02238500).</span>
+<span class="sd">    parameter_code : string or iterable of strings, optional</span>
+<span class="sd">        A 5-digit code identifying the constituent measured and the units of</span>
+<span class="sd">        measure. A complete list of parameter codes and associated groupings is</span>
+<span class="sd">        available at https://help.waterdata.usgs.gov/codes-and-parameters/parameters.</span>
+<span class="sd">    statistic_id : string or iterable of strings, optional</span>
+<span class="sd">        A code corresponding to the statistic an observation represents.</span>
+<span class="sd">        Example codes include 00001 (max), 00002 (min), and 00003 (mean).</span>
+<span class="sd">        A complete list of codes and their descriptions can be found at</span>
+<span class="sd">        https://help.waterdata.usgs.gov/code/stat_cd_nm_query?stat_nm_cd=%25&amp;fmt=html.</span>
+<span class="sd">    properties : string or iterable of strings, optional</span>
+<span class="sd">        The columns to return from the query. Available</span>
+<span class="sd">        options are: geometry, id, time_series_id, monitoring_location_id,</span>
+<span class="sd">        parameter_code, statistic_id, time, value, unit_of_measure,</span>
+<span class="sd">        approval_status, qualifier, last_modified</span>
+<span class="sd">    time_series_id : string or iterable of strings, optional</span>
+<span class="sd">        A unique identifier representing a single time series, corresponding to</span>
+<span class="sd">        the id field in the time-series-metadata endpoint.</span>
+<span class="sd">    latest_daily_id : string or iterable of strings, optional</span>
+<span class="sd">        A universally unique identifier (UUID) representing a single version of</span>
+<span class="sd">        a record. The UUID is not stable over time: every time the record is</span>
+<span class="sd">        refreshed in our database, a new ID is generated. A refresh may happen</span>
+<span class="sd">        as part of normal operations and does not imply any change to the data</span>
+<span class="sd">        itself. To uniquely identify a single observation over time, compare the</span>
+<span class="sd">        time and time_series_id fields; each time series has only a single</span>
+<span class="sd">        observation at a given time.</span>
+<span class="sd">    approval_status : string or iterable of strings, optional</span>
+<span class="sd">        The approval status of each record: either "Approved", meaning</span>
+<span class="sd">        processing review has been completed and the data are approved for</span>
+<span class="sd">        publication, or "Provisional", meaning the data are subject to revision.</span>
+<span class="sd">        Some of the data you obtain from this U.S. Geological Survey database</span>
+<span class="sd">        may not have received Director's approval. Any such data values are</span>
+<span class="sd">        qualified as provisional and are subject to revision. Provisional data</span>
+<span class="sd">        are released on the condition that neither the USGS nor the United</span>
+<span class="sd">        States Government may be held liable for any damages resulting from</span>
+<span class="sd">        their use. For more information about provisional data, see</span>
+<span class="sd">        https://waterdata.usgs.gov/provisional-data-statement/.</span>
+<span class="sd">    unit_of_measure : string or iterable of strings, optional</span>
+<span class="sd">        A human-readable description of the units of measurement associated</span>
+<span class="sd">        with an observation.</span>
+<span class="sd">    qualifier : string or iterable of strings, optional</span>
+<span class="sd">        Any qualifiers associated with an observation, for instance whether a</span>
+<span class="sd">        sensor may have been impacted by ice or whether values were estimated.</span>
+<span class="sd">        Matches observations whose qualifiers are exactly these, in this order:</span>
+<span class="sd">        ``"ICE"`` matches ``["ICE"]`` but not ``["ESTIMATED", "ICE"]``.</span>
+<span class="sd">    value : string or iterable of strings, optional</span>
+<span class="sd">        The value of the observation. Values are transmitted as strings in</span>
+<span class="sd">        the JSON response format to preserve precision.</span>
+<span class="sd">    last_modified : string, optional</span>
+<span class="sd">        The last time a record was refreshed in our database. A refresh may</span>
+<span class="sd">        happen due to regular operational processes and does not necessarily</span>
+<span class="sd">        indicate that anything about the measurement has changed. You can query</span>
+<span class="sd">        this field using date-times or intervals, adhering to RFC 3339, or using</span>
+<span class="sd">        ISO 8601 duration objects. Intervals may be bounded or half-bounded</span>
+<span class="sd">        (double-dots at start or end). Only features whose last_modified</span>
+<span class="sd">        intersects the requested value are selected.</span>
+<span class="sd">        Examples:</span>
+
+<span class="sd">            * A date-time: "2018-02-12T23:20:50Z"</span>
+<span class="sd">            * A bounded interval: "2018-02-12T00:00:00Z/2018-03-18T12:31:12Z"</span>
+<span class="sd">            * Half-bounded intervals: "2018-02-12T00:00:00Z/.." or</span>
+<span class="sd">                "../2018-03-18T12:31:12Z"</span>
+<span class="sd">            * A list of two values: ["2018-02-12", "2018-03-18"], with None</span>
+<span class="sd">                for an open end: ["2018-02-12", None]</span>
+<span class="sd">            * Duration objects: "P1M" for data from the past month or</span>
+<span class="sd">                "PT36H" for the last 36 hours, or a ``datetime.timedelta``</span>
+
+<span class="sd">    skip_geometry : boolean, optional</span>
+<span class="sd">        If True, the response omits the geometry of each feature and the</span>
+<span class="sd">        returned object is a data frame with no spatial information. The USGS</span>
+<span class="sd">        Water Data APIs use camelCase "skipGeometry" in CQL2 queries.</span>
+<span class="sd">    time : string, optional</span>
+<span class="sd">        The date an observation represents. You can query this field using</span>
+<span class="sd">        date-times or intervals, adhering to RFC 3339, or using ISO 8601</span>
+<span class="sd">        duration objects. Intervals may be bounded or half-bounded (double-dots</span>
+<span class="sd">        at start or end). Only features whose time intersects the requested</span>
+<span class="sd">        value are selected. If a feature has multiple temporal properties, the</span>
+<span class="sd">        server decides whether to use a single property or all relevant ones to</span>
+<span class="sd">        determine the extent.</span>
+<span class="sd">        Examples:</span>
+
+<span class="sd">            * A date-time: "2018-02-12T23:20:50Z"</span>
+<span class="sd">            * A bounded interval: "2018-02-12T00:00:00Z/2018-03-18T12:31:12Z"</span>
+<span class="sd">            * Half-bounded intervals: "2018-02-12T00:00:00Z/.." or</span>
+<span class="sd">                "../2018-03-18T12:31:12Z"</span>
+<span class="sd">            * A list of two values: ["2018-02-12", "2018-03-18"], with None</span>
+<span class="sd">                for an open end: ["2018-02-12", None]</span>
+<span class="sd">            * Duration objects: "P1M" for data from the past month or</span>
+<span class="sd">                "PT36H" for the last 36 hours, or a ``datetime.timedelta``</span>
+
+<span class="sd">    bbox : list of numbers, optional</span>
+<span class="sd">        Only features whose geometry intersects the bounding box are selected.</span>
+<span class="sd">        The bounding box is provided as four or six numbers, depending on</span>
+<span class="sd">        whether the coordinate reference system includes a vertical axis (height</span>
+<span class="sd">        or depth). Coordinates are assumed to be in crs 4326. The expected</span>
+<span class="sd">        format is ``[xmin, ymin, xmax, ymax]``, i.e. ``[Western-most longitude,</span>
+<span class="sd">        Southern-most latitude, Eastern-most longitude, Northern-most</span>
+<span class="sd">        latitude]``.</span>
+<span class="sd">    limit : int, optional</span>
+<span class="sd">        The number of features returned in each page. The maximum allowable</span>
+<span class="sd">        limit is 50000; the default (None) requests that maximum. Set a lower</span>
+<span class="sd">        number if your internet connection is unreliable. This is a per-page size,</span>
+<span class="sd">        not a cap on the total result: a query matching more rows than ``limit``</span>
+<span class="sd">        still returns every matching row across multiple pages. Use ``max_rows``</span>
+<span class="sd">        to cap the total instead.</span>
+<span class="sd">    filter, filter_lang : optional</span>
+<span class="sd">        Server-side CQL filter passed through as the OGC ``filter`` /</span>
+<span class="sd">        ``filter-lang`` query parameters. See</span>
+<span class="sd">        :mod:`dataretrieval.ogc.filters` for syntax, auto-chunking,</span>
+<span class="sd">        and the lexicographic-comparison pitfall.</span>
+<span class="sd">    convert_type : boolean, optional</span>
+<span class="sd">        If True, converts columns to appropriate types.</span>
+<span class="sd">    max_rows : int, optional</span>
+<span class="sd">        Cap the total number of rows returned, stopping pagination early</span>
+<span class="sd">        instead of downloading the whole result. Unlike ``limit`` (the</span>
+<span class="sd">        per-page size), this bounds the total result across every page.</span>
+<span class="sd">        The default (None) follows pagination to completion.</span>
+<span class="sd">    **queryables : string or iterable of strings, optional</span>
+<span class="sd">        Any other queryable property of this collection, passed through as a</span>
+<span class="sd">        server-side filter. Call :func:`get_queryables` to see the queryables a</span>
+<span class="sd">        collection supports.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame`` or ``geopandas.GeoDataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md: :obj:`dataretrieval.utils.BaseMetadata`</span>
+<span class="sd">        A custom metadata object</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ChunkInterrupted</span>
+<span class="sd">        A transient failure (429 / 5xx / timeout) interrupted the request</span>
+<span class="sd">        after the built-in retries. Completed work is preserved; resume</span>
+<span class="sd">        with ``exc.call.resume()`` (see :doc:`/userguide/errors`).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get most recent daily flow data from a single site</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_latest_daily(</span>
+<span class="sd">        ...     monitoring_location_id="USGS-02238500", parameter_code="00060"</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Restrict to rows whose underlying record was refreshed in the</span>
+<span class="sd">        &gt;&gt;&gt; # last 7 days</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_latest_daily(</span>
+<span class="sd">        ...     monitoring_location_id="USGS-02238500",</span>
+<span class="sd">        ...     parameter_code="00060",</span>
+<span class="sd">        ...     last_modified="P7D",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Multi-site, multi-parameter — discharge and water temperature</span>
+<span class="sd">        &gt;&gt;&gt; # at two sites in a single round-trip</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_latest_daily(</span>
+<span class="sd">        ...     monitoring_location_id=["USGS-01491000", "USGS-01645000"],</span>
+<span class="sd">        ...     parameter_code=["00060", "00010"],</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get most recent daily measurements for two sites</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_latest_daily(</span>
+<span class="sd">        ...     monitoring_location_id=["USGS-05114000", "USGS-09423350"]</span>
+<span class="sd">        ... )</span>
+<span class="sd">    """</span>
+    <span class="n">collection</span> <span class="o">=</span> <span class="s2">"latest-daily"</span>
+
+    <span class="c1"># Build argument dictionary, omitting None values</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">_get_args</span><span class="p">(</span><span class="nb">locals</span><span class="p">(),</span> <span class="n">exclude</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_rows"</span><span class="p">})</span>
+
+    <span class="k">return</span> <span class="n">get_ogc_data</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">collection</span><span class="p">,</span> <span class="n">max_rows</span><span class="o">=</span><span class="n">max_rows</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_stats_por">
+<a class="viewcode-back" href="../../../reference/waterdata.html#dataretrieval.waterdata.get_stats_por">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_stats_por</span><span class="p">(</span>
+    <span class="n">approval_status</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">computation_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">country_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">state</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">state_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">county_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">start_date</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">end_date</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">monitoring_location_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">page_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+    <span class="n">parent_time_series_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">site_type_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">site_type_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">parameter_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">normal_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">expand_percentiles</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">BaseMetadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Get day-of-year and month-of-year statistics over the historical record.</span>
+
+<span class="sd">    Compares a day to the same day of year across the record: minimum, maximum,</span>
+<span class="sd">    mean, median, and percentiles computed per day of year and month of year</span>
+<span class="sd">    (the ``observationNormals`` endpoint). For more on how these statistics are</span>
+<span class="sd">    calculated, see the Statistics documentation page:</span>
+<span class="sd">    https://waterdata.usgs.gov/statistics-documentation/.</span>
+
+<span class="sd">    Note: This API is under active beta development and subject to</span>
+<span class="sd">    change. Improved handling of significant figures will be</span>
+<span class="sd">    addressed in a future release.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    approval_status: string, optional</span>
+<span class="sd">        Whether to include approved and/or provisional observations.</span>
+<span class="sd">        At this time, only approved observations are returned.</span>
+<span class="sd">    computation_type: string, optional</span>
+<span class="sd">        Desired statistical computation method. Available values are:</span>
+<span class="sd">        arithmetic_mean, maximum, median, minimum, percentile.</span>
+<span class="sd">    country_code: string, optional</span>
+<span class="sd">        Country query parameter. API defaults to "US".</span>
+<span class="sd">    state: string or iterable of strings, optional</span>
+<span class="sd">        State/territory filter (the recommended parameter). Accepts a full name</span>
+<span class="sd">        ("Wisconsin"), a two-letter postal code ("WI"), or a two-digit</span>
+<span class="sd">        ANSI/FIPS code ("55"). A dataretrieval argument rather than an API</span>
+<span class="sd">        field: it is sent as the API's ``state_code``, in its "US:XX" format.</span>
+<span class="sd">    state_code: string, optional</span>
+<span class="sd">        State query parameter. Takes the format "US:XX", where XX is</span>
+<span class="sd">        the two-digit state code. API defaults to "US:42" (Pennsylvania).</span>
+<span class="sd">    county_code: string, optional</span>
+<span class="sd">        County query parameter. Takes the format "US:XX:YYY", where XX is</span>
+<span class="sd">        the two-digit state code and YYY is the three-digit county code.</span>
+<span class="sd">        API defaults to "US:42:103" (Pennsylvania, Pike County).</span>
+<span class="sd">    start_date: string or datetime, optional</span>
+<span class="sd">        Start day for the query in the month-day format (MM-DD).</span>
+<span class="sd">    end_date: string or datetime, optional</span>
+<span class="sd">        End day for the query in the month-day format (MM-DD).</span>
+<span class="sd">    monitoring_location_id : string or iterable of strings, optional</span>
+<span class="sd">        A unique identifier representing a single monitoring location,</span>
+<span class="sd">        corresponding to the id field in the monitoring-locations endpoint. IDs</span>
+<span class="sd">        combine the agency code of the agency responsible for the monitoring</span>
+<span class="sd">        location (e.g. USGS) with the location's ID number (e.g. 02238500),</span>
+<span class="sd">        separated by a hyphen (e.g. USGS-02238500).</span>
+<span class="sd">    page_size : int, optional</span>
+<span class="sd">        The number of results to return per page, where one result represents a</span>
+<span class="sd">        monitoring location. The default is 1000.</span>
+<span class="sd">    parent_time_series_id: string, optional</span>
+<span class="sd">        Returns statistics associated with a particular database entry.</span>
+<span class="sd">    site_type_code: string, optional</span>
+<span class="sd">        Site type code query parameter. A list of valid site type codes is</span>
+<span class="sd">        available at</span>
+<span class="sd">        https://api.waterdata.usgs.gov/ogcapi/v1/collections/site-types/items.</span>
+<span class="sd">        Example: "GW" (Groundwater site)</span>
+<span class="sd">    site_type_name: string, optional</span>
+<span class="sd">        Site type name query parameter.</span>
+<span class="sd">    parameter_code : string or iterable of strings, optional</span>
+<span class="sd">        A 5-digit code identifying the constituent measured and the units of</span>
+<span class="sd">        measure. A complete list of parameter codes and associated groupings is</span>
+<span class="sd">        available at https://help.waterdata.usgs.gov/codes-and-parameters/parameters.</span>
+<span class="sd">    normal_type : string, optional</span>
+<span class="sd">        Filter the returned normals to a single period. If unspecified</span>
+<span class="sd">        (default), all matching data are returned. Available values:</span>
+<span class="sd">        "DOY" (day-of-year) and "MOY" (month-of-year).</span>
+<span class="sd">    expand_percentiles : boolean</span>
+<span class="sd">        Whether to expand percentile lists into one row per percentile.</span>
+<span class="sd">        By default, the service returns percentile data for a given day of year</span>
+<span class="sd">        or month of year as lists of string values and percentile thresholds, in</span>
+<span class="sd">        the "values" and "percentiles" columns respectively. When</span>
+<span class="sd">        `expand_percentiles` is True (default), each value and percentile</span>
+<span class="sd">        threshold specific to a computation id becomes its own row in the</span>
+<span class="sd">        dataframe: the value is reported in a "value" column and the</span>
+<span class="sd">        corresponding percentile in a "percentile" column, and the "values" and</span>
+<span class="sd">        "percentiles" columns are removed. Missing percentile values, expressed</span>
+<span class="sd">        as 'nan' in the list of string values, are removed from the dataframe to</span>
+<span class="sd">        save space. Setting `expand_percentiles` to False retains the "values"</span>
+<span class="sd">        and "percentiles" columns produced by the service. Including both</span>
+<span class="sd">        'percentiles' and one or more other statistics ('median', 'minimum',</span>
+<span class="sd">        'maximum', or 'arithmetic_mean') in the `computation_type` argument</span>
+<span class="sd">        returns both the "values" column, containing the list of percentile</span>
+<span class="sd">        threshold values, and a "value" column, containing the singular summary</span>
+<span class="sd">        value for the other statistics.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame`` or ``geopandas.GeoDataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md : :obj:`dataretrieval.utils.BaseMetadata`</span>
+<span class="sd">        A custom metadata object.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get daily, monthly, and annual percentiles for streamflow at</span>
+<span class="sd">        &gt;&gt;&gt; # a monitoring location of interest</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_stats_por(</span>
+<span class="sd">        ...     monitoring_location_id="USGS-05114000",</span>
+<span class="sd">        ...     parameter_code="00060",</span>
+<span class="sd">        ...     computation_type="percentile",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get all daily and monthly statistics for the month of January</span>
+<span class="sd">        &gt;&gt;&gt; # over the entire period of record for streamflow and gage height</span>
+<span class="sd">        &gt;&gt;&gt; # at a monitoring location of interest</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_stats_por(</span>
+<span class="sd">        ...     monitoring_location_id="USGS-05114000",</span>
+<span class="sd">        ...     parameter_code=["00060", "00065"],</span>
+<span class="sd">        ...     start_date="01-01",</span>
+<span class="sd">        ...     end_date="01-31",</span>
+<span class="sd">        ... )</span>
+<span class="sd">    """</span>
+    <span class="c1"># Build argument dictionary, omitting None values</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">_get_args</span><span class="p">(</span>
+        <span class="n">_with_state</span><span class="p">(</span><span class="nb">locals</span><span class="p">(),</span> <span class="n">to</span><span class="o">=</span><span class="s2">"fips_us"</span><span class="p">,</span> <span class="n">into</span><span class="o">=</span><span class="s2">"state_code"</span><span class="p">),</span>
+        <span class="n">exclude</span><span class="o">=</span><span class="p">{</span><span class="s2">"expand_percentiles"</span><span class="p">},</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">stats</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span>
+        <span class="n">args</span><span class="o">=</span><span class="n">params</span><span class="p">,</span> <span class="n">service</span><span class="o">=</span><span class="s2">"observationNormals"</span><span class="p">,</span> <span class="n">expand_percentiles</span><span class="o">=</span><span class="n">expand_percentiles</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_stats_date_range">
+<a class="viewcode-back" href="../../../reference/waterdata.html#dataretrieval.waterdata.get_stats_date_range">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_stats_date_range</span><span class="p">(</span>
+    <span class="n">approval_status</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">computation_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">country_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">state</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">state_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">county_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">start_date</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">end_date</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">monitoring_location_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">page_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+    <span class="n">parent_time_series_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">site_type_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">site_type_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">parameter_code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">interval_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">expand_percentiles</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">BaseMetadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Get statistics summarizing whole months and years of the record.</span>
+
+<span class="sd">    Compares a month or year to the others in the record: minimum, maximum,</span>
+<span class="sd">    mean, median, and percentiles per month-year and per water or calendar year</span>
+<span class="sd">    (the ``observationIntervals`` endpoint). For more on how these statistics are</span>
+<span class="sd">    calculated, see the Statistics documentation page:</span>
+<span class="sd">    https://waterdata.usgs.gov/statistics-documentation/.</span>
+
+<span class="sd">    Note: This API is under active beta development and subject to</span>
+<span class="sd">    change. Improved handling of significant figures will be</span>
+<span class="sd">    addressed in a future release.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    approval_status: string, optional</span>
+<span class="sd">        Whether to include approved and/or provisional observations.</span>
+<span class="sd">        At this time, only approved observations are returned.</span>
+<span class="sd">    computation_type: string, optional</span>
+<span class="sd">        Desired statistical computation method. Available values are:</span>
+<span class="sd">        arithmetic_mean, maximum, median, minimum, percentile.</span>
+<span class="sd">    country_code: string, optional</span>
+<span class="sd">        Country query parameter. API defaults to "US".</span>
+<span class="sd">    state: string or iterable of strings, optional</span>
+<span class="sd">        State/territory filter (the recommended parameter). Accepts a full name</span>
+<span class="sd">        ("Wisconsin"), a two-letter postal code ("WI"), or a two-digit</span>
+<span class="sd">        ANSI/FIPS code ("55"). A dataretrieval argument rather than an API</span>
+<span class="sd">        field: it is sent as the API's ``state_code``, in its "US:XX" format.</span>
+<span class="sd">    state_code: string, optional</span>
+<span class="sd">        State query parameter. Takes the format "US:XX", where XX is</span>
+<span class="sd">        the two-digit state code. API defaults to "US:42" (Pennsylvania).</span>
+<span class="sd">    county_code: string, optional</span>
+<span class="sd">        County query parameter. Takes the format "US:XX:YYY", where XX is</span>
+<span class="sd">        the two-digit state code and YYY is the three-digit county code.</span>
+<span class="sd">        API defaults to "US:42:103" (Pennsylvania, Pike County).</span>
+<span class="sd">    start_date: string or datetime, optional</span>
+<span class="sd">        Start date for the query in the year-month-day format</span>
+<span class="sd">        (YYYY-MM-DD).</span>
+<span class="sd">    end_date: string or datetime, optional</span>
+<span class="sd">        End date for the query in the year-month-day format</span>
+<span class="sd">        (YYYY-MM-DD).</span>
+<span class="sd">    monitoring_location_id : string or iterable of strings, optional</span>
+<span class="sd">        A unique identifier representing a single monitoring location,</span>
+<span class="sd">        corresponding to the id field in the monitoring-locations endpoint. IDs</span>
+<span class="sd">        combine the agency code of the agency responsible for the monitoring</span>
+<span class="sd">        location (e.g. USGS) with the location's ID number (e.g. 02238500),</span>
+<span class="sd">        separated by a hyphen (e.g. USGS-02238500).</span>
+<span class="sd">    page_size : int, optional</span>
+<span class="sd">        The number of results to return per page, where one result represents a</span>
+<span class="sd">        monitoring location. The default is 1000.</span>
+<span class="sd">    parent_time_series_id: string, optional</span>
+<span class="sd">        Returns statistics associated with a particular database entry.</span>
+<span class="sd">    site_type_code: string, optional</span>
+<span class="sd">        Site type code query parameter. A list of valid site type codes is</span>
+<span class="sd">        available at</span>
+<span class="sd">        https://api.waterdata.usgs.gov/ogcapi/v1/collections/site-types/items.</span>
+<span class="sd">        Example: "GW" (Groundwater site)</span>
+<span class="sd">    site_type_name: string, optional</span>
+<span class="sd">        Site type name query parameter. A list of valid site type names is</span>
+<span class="sd">        available at</span>
+<span class="sd">        https://api.waterdata.usgs.gov/ogcapi/v1/collections/site-types/items.</span>
+<span class="sd">        Example: "Well"</span>
+<span class="sd">    parameter_code : string or iterable of strings, optional</span>
+<span class="sd">        A 5-digit code identifying the constituent measured and the units of</span>
+<span class="sd">        measure. A complete list of parameter codes and associated groupings is</span>
+<span class="sd">        available at https://help.waterdata.usgs.gov/codes-and-parameters/parameters.</span>
+<span class="sd">    interval_type : string or iterable of strings, optional</span>
+<span class="sd">        Filter the returned intervals to one or more periods. If unspecified</span>
+<span class="sd">        (default), all matching data are returned. Available values:</span>
+<span class="sd">        "M" (month), "CY" (calendar year), and "WY" (water year).</span>
+<span class="sd">    expand_percentiles : boolean</span>
+<span class="sd">        Whether to expand percentile lists into one row per percentile.</span>
+<span class="sd">        By default, the service returns percentile data for a given day of year</span>
+<span class="sd">        or month of year as lists of string values and percentile thresholds, in</span>
+<span class="sd">        the "values" and "percentiles" columns respectively. When</span>
+<span class="sd">        `expand_percentiles` is True (default), each value and percentile</span>
+<span class="sd">        threshold specific to a computation id becomes its own row in the</span>
+<span class="sd">        dataframe: the value is reported in a "value" column and the</span>
+<span class="sd">        corresponding percentile in a "percentile" column, and the "values" and</span>
+<span class="sd">        "percentiles" columns are removed. Missing percentile values, expressed</span>
+<span class="sd">        as 'nan' in the list of string values, are removed from the dataframe to</span>
+<span class="sd">        save space. Setting `expand_percentiles` to False retains the "values"</span>
+<span class="sd">        and "percentiles" columns produced by the service. Including both</span>
+<span class="sd">        'percentiles' and one or more other statistics ('median', 'minimum',</span>
+<span class="sd">        'maximum', or 'arithmetic_mean') in the `computation_type` argument</span>
+<span class="sd">        returns both the "values" column, containing the list of percentile</span>
+<span class="sd">        threshold values, and a "value" column, containing the singular summary</span>
+<span class="sd">        value for the other statistics.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame`` or ``geopandas.GeoDataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md : :obj:`dataretrieval.utils.BaseMetadata`</span>
+<span class="sd">        A custom metadata object.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get monthly and yearly medians for streamflow at streams in Rhode Island</span>
+<span class="sd">        &gt;&gt;&gt; # from calendar year 2024.</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_stats_date_range(</span>
+<span class="sd">        ...     state="RI",  # Rhode Island (postal code, name, or FIPS all work)</span>
+<span class="sd">        ...     parameter_code="00060",</span>
+<span class="sd">        ...     site_type_code="ST",</span>
+<span class="sd">        ...     start_date="2024-01-01",</span>
+<span class="sd">        ...     end_date="2024-12-31",</span>
+<span class="sd">        ...     computation_type="median",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get monthly and yearly minimum and maximums for gage height at</span>
+<span class="sd">        &gt;&gt;&gt; # a monitoring location of interest</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.waterdata.get_stats_date_range(</span>
+<span class="sd">        ...     monitoring_location_id="USGS-05114000",</span>
+<span class="sd">        ...     parameter_code="00065",</span>
+<span class="sd">        ...     computation_type=["minimum", "maximum"],</span>
+<span class="sd">        ... )</span>
+<span class="sd">    """</span>
+    <span class="c1"># Build argument dictionary, omitting None values</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">_get_args</span><span class="p">(</span>
+        <span class="n">_with_state</span><span class="p">(</span><span class="nb">locals</span><span class="p">(),</span> <span class="n">to</span><span class="o">=</span><span class="s2">"fips_us"</span><span class="p">,</span> <span class="n">into</span><span class="o">=</span><span class="s2">"state_code"</span><span class="p">),</span>
+        <span class="n">exclude</span><span class="o">=</span><span class="p">{</span><span class="s2">"expand_percentiles"</span><span class="p">},</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">stats</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span>
+        <span class="n">args</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+        <span class="n">service</span><span class="o">=</span><span class="s2">"observationIntervals"</span><span class="p">,</span>
+        <span class="n">expand_percentiles</span><span class="o">=</span><span class="n">expand_percentiles</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"get_daily"</span><span class="p">,</span>
+    <span class="s2">"get_continuous"</span><span class="p">,</span>
+    <span class="s2">"get_latest_continuous"</span><span class="p">,</span>
+    <span class="s2">"get_latest_daily"</span><span class="p">,</span>
+    <span class="s2">"get_stats_por"</span><span class="p">,</span>
+    <span class="s2">"get_stats_date_range"</span><span class="p">,</span>
+<span class="p">]</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

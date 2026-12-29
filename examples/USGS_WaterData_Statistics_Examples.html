@@ -1,0 +1,1351 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USGS dataretrieval Python Package Statistics Examples &mdash; dataretrieval 0.1.dev1+gb221e0a31 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f50d245b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="USGS dataretrieval Python Package get_continuous() Examples" href="USGS_WaterData_UnitValues_Examples.html" />
+    <link rel="prev" title="USGS dataretrieval Python Package get_monitoring_locations() Examples" href="USGS_WaterData_SiteInventory_Examples.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            dataretrieval
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../meta/installing.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../userguide/index.html">User Guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Examples</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#introduction-to-the-waterdata-module-of-dataretrieval">Introduction to the <code class="docutils literal notranslate"><span class="pre">waterdata</span></code> module of <code class="docutils literal notranslate"><span class="pre">dataretrieval</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#usgs-water-data-api-vignettes">USGS Water Data API vignettes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#simple-uses-of-the-dataretrieval-package">Simple uses of the <code class="docutils literal notranslate"><span class="pre">dataretrieval</span></code> package</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#example-notebooks-from-hydroshare">Example Notebooks from Hydroshare</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_DailyValues_Examples.html">USGS dataretrieval Python Package <code class="docutils literal notranslate"><span class="pre">get_daily()</span></code> Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_GroundwaterLevels_Examples.html">USGS dataretrieval Python Package Groundwater-Level <code class="docutils literal notranslate"><span class="pre">get_field_measurements()</span></code> Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_Measurements_Examples.html">USGS dataretrieval Python Package Surface-Water <code class="docutils literal notranslate"><span class="pre">get_field_measurements()</span></code> Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_ParameterCodes_Examples.html">USGS dataretrieval Python Package <code class="docutils literal notranslate"><span class="pre">get_reference_table()</span></code> Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_Peaks_Examples.html">USGS dataretrieval Python Package Peak Streamflow Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_Ratings_Examples.html">USGS dataretrieval Python Package Rating Curve Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_SiteInfo_Examples.html">USGS dataretrieval Python Package <code class="docutils literal notranslate"><span class="pre">get_monitoring_locations()</span></code> Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_SiteInventory_Examples.html">USGS dataretrieval Python Package <code class="docutils literal notranslate"><span class="pre">get_monitoring_locations()</span></code> Examples</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">USGS dataretrieval Python Package Statistics Examples</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#Install-the-Package">Install the Package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Basic-Usage">Basic Usage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Interpreting-the-Result">Interpreting the Result</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Additional-Examples">Additional Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_UnitValues_Examples.html">USGS dataretrieval Python Package <code class="docutils literal notranslate"><span class="pre">get_continuous()</span></code> Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_Samples_Examples.html">USGS dataretrieval Python Package <code class="docutils literal notranslate"><span class="pre">get_samples()</span></code> Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_NLDI_Examples.html">USGS dataretrieval Python Package NLDI Data Access Examples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_NWDC_WaterUse_Examples.html">USGS dataretrieval Python Package Water-Use Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#using-dataretrieval-to-obtain-national-trends-in-peak-annual-streamflow">Using <code class="docutils literal notranslate"><span class="pre">dataretrieval</span></code> to obtain national trends in peak annual streamflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#duplicating-the-r-dataretrieval-vignettes-functionality">Duplicating the R <code class="docutils literal notranslate"><span class="pre">dataRetrieval</span></code> vignettes functionality</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meta/contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meta/license.html">License and Disclaimer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">API reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">dataretrieval</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Examples</a></li>
+      <li class="breadcrumb-item active">USGS dataretrieval Python Package Statistics Examples</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/examples/USGS_WaterData_Statistics_Examples.nblink.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="USGS-dataretrieval-Python-Package-Statistics-Examples">
+<h1>USGS dataretrieval Python Package Statistics Examples<a class="headerlink" href="#USGS-dataretrieval-Python-Package-Statistics-Examples" title="Link to this heading"></a></h1>
+<p>This notebook provides examples of using the Python dataretrieval package to retrieve summary statistics for observed variables at a United States Geological Survey (USGS) monitoring location using the <strong>USGS Water Data API</strong> via the <code class="docutils literal notranslate"><span class="pre">waterdata</span></code> module.</p>
+<p>Two statistics functions are demonstrated:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">get_stats_date_range()</span></code>: monthly, calendar-year, and water-year summaries (the “observationIntervals” service).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_stats_por()</span></code>: day-of-year and month-of-year summaries over the full period of record (the “observationNormals” service).</p></li>
+</ul>
+<section id="Install-the-Package">
+<h2>Install the Package<a class="headerlink" href="#Install-the-Package" title="Link to this heading"></a></h2>
+<p>Use the following code to install the package if it doesn’t exist already within your Jupyter Python environment.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">!</span>pip<span class="w"> </span>install<span class="w"> </span>dataretrieval
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Requirement already satisfied: dataretrieval in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (0.1.dev1+gb221e0a31)
+Requirement already satisfied: httpx2 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from dataretrieval) (2.18.4)
+Requirement already satisfied: pandas&lt;4.0.0,&gt;=3.0.0 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from dataretrieval) (3.1.2)
+Requirement already satisfied: anyio&gt;=4.0 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from dataretrieval) (4.16.0)
+Requirement already satisfied: numpy&gt;=2.0.2 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from pandas&lt;4.0.0,&gt;=3.0.0-&gt;dataretrieval) (2.6.0)
+Requirement already satisfied: python-dateutil&gt;=2.9.0 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from pandas&lt;4.0.0,&gt;=3.0.0-&gt;dataretrieval) (4.0.0)
+Requirement already satisfied: idna&gt;=2.8 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from anyio&gt;=4.0-&gt;dataretrieval) (3.22)
+Requirement already satisfied: typing_extensions&gt;=4.16.0 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from anyio&gt;=4.0-&gt;dataretrieval) (4.16.0)
+Requirement already satisfied: tzdata in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from python-dateutil&gt;=2.9.0-&gt;pandas&lt;4.0.0,&gt;=3.0.0-&gt;dataretrieval) (2026.6)
+Requirement already satisfied: httpcore2==2.18.4 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from httpx2-&gt;dataretrieval) (2.18.4)
+Requirement already satisfied: truststore&gt;=0.10 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from httpx2-&gt;dataretrieval) (0.10.5)
+Requirement already satisfied: h11&gt;=0.16 in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (from httpcore2==2.18.4-&gt;httpx2-&gt;dataretrieval) (0.16.0)
+</pre></div></div>
+</div>
+<p>Load the package so you can use it along with other packages used in this notebook.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">ticker</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval</span><span class="w"> </span><span class="kn">import</span> <span class="n">waterdata</span>
+<br/></pre></div>
+</div>
+</div>
+</section>
+<section id="Basic-Usage">
+<h2>Basic Usage<a class="headerlink" href="#Basic-Usage" title="Link to this heading"></a></h2>
+<p>This example uses <code class="docutils literal notranslate"><span class="pre">get_stats_date_range()</span></code> to retrieve monthly and annual statistics for an observed variable at a USGS monitoring location. Commonly used arguments include:</p>
+<ul class="simple">
+<li><p><strong>monitoring_location_id</strong> (string or list of strings): USGS monitoring location id(s), formed as the agency code and site number joined by a hyphen (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;USGS-02319394&quot;</span></code>).</p></li>
+<li><p><strong>parameter_code</strong> (string or list of strings): 5-digit USGS parameter code(s), e.g. <code class="docutils literal notranslate"><span class="pre">&quot;00060&quot;</span></code> (discharge).</p></li>
+<li><p><strong>computation_type</strong> (string or list of strings): the statistic(s) to compute, one or more of <code class="docutils literal notranslate"><span class="pre">arithmetic_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">maximum</span></code>, <code class="docutils literal notranslate"><span class="pre">median</span></code>, <code class="docutils literal notranslate"><span class="pre">minimum</span></code>, <code class="docutils literal notranslate"><span class="pre">percentile</span></code>.</p></li>
+<li><p><strong>start_date</strong> / <strong>end_date</strong> (string): optionally bound the period summarized, in <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code> format.</p></li>
+</ul>
+<section id="Example-1:-Get-monthly-and-annual-mean-discharge-for-a-single-monitoring-location">
+<h3>Example 1: Get monthly and annual mean discharge for a single monitoring location<a class="headerlink" href="#Example-1:-Get-monthly-and-annual-mean-discharge-for-a-single-monitoring-location" title="Link to this heading"></a></h3>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Set the parameters needed to retrieve data</span>
+<span class="n">site</span> <span class="o">=</span> <span class="s2">"USGS-02319394"</span>
+<span class="n">parameter_code</span> <span class="o">=</span> <span class="s2">"00060"</span>  <span class="c1"># Discharge</span>
+
+<span class="c1"># Retrieve the statistics (monthly, calendar-year, and water-year means)</span>
+<span class="n">x1</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_stats_date_range</span><span class="p">(</span>
+    <span class="n">monitoring_location_id</span><span class="o">=</span><span class="n">site</span><span class="p">,</span>
+    <span class="n">parameter_code</span><span class="o">=</span><span class="n">parameter_code</span><span class="p">,</span>
+    <span class="n">computation_type</span><span class="o">=</span><span class="s2">"arithmetic_mean"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Retrieved "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x1</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="o">+</span> <span class="s2">" statistic values."</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+Retrieving: observationIntervals · 1 page · 344 rows
+No API key detected — register for higher rate limits at https://api.waterdata.usgs.gov/signup/
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Retrieved 344 statistic values.
+</pre></div></div>
+</div>
+</section>
+</section>
+<section id="Interpreting-the-Result">
+<h2>Interpreting the Result<a class="headerlink" href="#Interpreting-the-Result" title="Link to this heading"></a></h2>
+<p>Each <code class="docutils literal notranslate"><span class="pre">waterdata</span></code> function returns a tuple of a pandas data frame and a metadata object. The data frame contains the computed statistics; each row is one interval, identified by the <code class="docutils literal notranslate"><span class="pre">interval_type</span></code> column (<code class="docutils literal notranslate"><span class="pre">month</span></code>, <code class="docutils literal notranslate"><span class="pre">calendar_year</span></code>, or <code class="docutils literal notranslate"><span class="pre">water_year</span></code>), with the computed statistic in the <code class="docutils literal notranslate"><span class="pre">value</span></code> column.</p>
+<p>Once you’ve got the data frame, there are several useful things you can do to explore the data.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Display the data frame as a table</span>
+<span class="n">display</span><span class="p">(</span><span class="n">x1</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>geometry</th>
+      <th>monitoring_location_id</th>
+      <th>monitoring_location_name</th>
+      <th>site_type</th>
+      <th>site_type_code</th>
+      <th>country_code</th>
+      <th>state_code</th>
+      <th>county_code</th>
+      <th>start_date</th>
+      <th>end_date</th>
+      <th>...</th>
+      <th>percentile</th>
+      <th>sample_count</th>
+      <th>approval_status</th>
+      <th>computation_id</th>
+      <th>computation</th>
+      <th>parameter_code</th>
+      <th>unit_of_measure</th>
+      <th>parent_time_series_id</th>
+      <th>parent_statistic_id</th>
+      <th>parent_statistic_name</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2000-11-01</td>
+      <td>2000-11-30</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>30</td>
+      <td>approved</td>
+      <td>64d51d1b-9d02-41e2-84c2-1a45ce4fc341</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2000-12-01</td>
+      <td>2000-12-31</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>31</td>
+      <td>approved</td>
+      <td>cea9cb69-4153-4c4c-9ba0-23b23fc14519</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2001-01-01</td>
+      <td>2001-01-31</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>31</td>
+      <td>approved</td>
+      <td>6c2a6470-9ae3-4c9c-a6b3-aadafd342483</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2001-02-01</td>
+      <td>2001-02-28</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>28</td>
+      <td>approved</td>
+      <td>61b5f8b7-95ad-49e1-9a4a-a4221c98dea4</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2001-03-01</td>
+      <td>2001-03-31</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>31</td>
+      <td>approved</td>
+      <td>e2bfe030-8e66-40e5-810a-8200df7a0fa8</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>339</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2021-10-01</td>
+      <td>2022-09-30</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>365</td>
+      <td>approved</td>
+      <td>a143f449-c691-49b1-8cff-46dacc393472</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>340</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2022-10-01</td>
+      <td>2023-09-30</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>365</td>
+      <td>approved</td>
+      <td>7498963b-61c8-464d-8e98-1e0493ea7eef</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>341</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2023-10-01</td>
+      <td>2024-09-30</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>365</td>
+      <td>approved</td>
+      <td>3dc450d1-0b54-4038-8612-8f824c436cac</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>342</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2024-10-01</td>
+      <td>2025-09-30</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>365</td>
+      <td>approved</td>
+      <td>616a324b-f504-4974-b877-8f0a6e0b5d34</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>343</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2025-10-01</td>
+      <td>2026-02-08</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>131</td>
+      <td>approved</td>
+      <td>5040325f-16e0-4192-9d04-8ef9bd41de72</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+  </tbody>
+</table>
+<p>344 rows × 22 columns</p>
+</div></div>
+</div>
+<p>Show the data types of the columns in the resulting data frame.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">x1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">dtypes</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+geometry                    geometry
+monitoring_location_id           str
+monitoring_location_name         str
+site_type                        str
+site_type_code                   str
+country_code                     str
+state_code                       str
+county_code                      str
+start_date                       str
+end_date                         str
+interval_type                    str
+value                            str
+percentile                   float64
+sample_count                   int64
+approval_status                  str
+computation_id                   str
+computation                      str
+parameter_code                   str
+unit_of_measure                  str
+parent_time_series_id            str
+parent_statistic_id              str
+parent_statistic_name            str
+dtype: object
+</pre></div></div>
+</div>
+<p>Make a quick time series plot of the annual (calendar-year) mean values.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># select the annual (calendar-year) means into a plain DataFrame for plotting.</span>
+<span class="c1"># The statistics services return a GeoDataFrame with a site-point geometry,</span>
+<span class="c1"># and report numeric values as strings, so we coerce ``value`` to float.</span>
+<span class="n">annual</span> <span class="o">=</span> <span class="n">x1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+    <span class="n">x1</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"interval_type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"calendar_year"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"start_date"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">]</span>
+<span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">annual</span><span class="p">[</span><span class="s2">"year"</span><span class="p">]</span> <span class="o">=</span> <span class="n">annual</span><span class="p">[</span><span class="s2">"start_date"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">annual</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">=</span> <span class="n">annual</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">annual</span> <span class="o">=</span> <span class="n">annual</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"year"</span><span class="p">)</span>
+
+<span class="n">ax</span> <span class="o">=</span> <span class="n">annual</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"year"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"value"</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">ticker</span><span class="o">.</span><span class="n">FormatStrFormatter</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2">"</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Year"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Annual mean discharge (cfs)"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Text(0, 0.5, &#39;Annual mean discharge (cfs)&#39;)
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/examples_USGS_WaterData_Statistics_Examples_13_1.png" src="../_images/examples_USGS_WaterData_Statistics_Examples_13_1.png" />
+</div>
+</div>
+<p>The other part of the result is a metadata object describing the query. For example, you can access the URL used to retrieve the requested data from the USGS Water Data API.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"The query URL used to retrieve the data was: "</span> <span class="o">+</span> <span class="n">x1</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">url</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+The query URL used to retrieve the data was: https://api.waterdata.usgs.gov/statistics/v0/observationIntervals?computation_type=arithmetic_mean&amp;monitoring_location_id=USGS-02319394&amp;page_size=1000&amp;parameter_code=00060
+</pre></div></div>
+</div>
+</section>
+<section id="Additional-Examples">
+<h2>Additional Examples<a class="headerlink" href="#Additional-Examples" title="Link to this heading"></a></h2>
+<section id="Example-2:-Get-monthly-and-annual-mean-statistics-for-two-monitoring-locations">
+<h3>Example 2: Get monthly and annual mean statistics for two monitoring locations<a class="headerlink" href="#Example-2:-Get-monthly-and-annual-mean-statistics-for-two-monitoring-locations" title="Link to this heading"></a></h3>
+<p>You can request multiple monitoring locations and parameter codes at once; the service returns only the data that are available.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">x2</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_stats_date_range</span><span class="p">(</span>
+    <span class="n">monitoring_location_id</span><span class="o">=</span><span class="p">[</span><span class="s2">"USGS-02319394"</span><span class="p">,</span> <span class="s2">"USGS-02171500"</span><span class="p">],</span>
+    <span class="n">parameter_code</span><span class="o">=</span><span class="p">[</span><span class="s2">"00010"</span><span class="p">,</span> <span class="s2">"00060"</span><span class="p">],</span>
+    <span class="n">computation_type</span><span class="o">=</span><span class="s2">"arithmetic_mean"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">x2</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+Retrieving: observationIntervals · 1 page · 2,204 rows
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>geometry</th>
+      <th>monitoring_location_id</th>
+      <th>monitoring_location_name</th>
+      <th>site_type</th>
+      <th>site_type_code</th>
+      <th>country_code</th>
+      <th>state_code</th>
+      <th>county_code</th>
+      <th>start_date</th>
+      <th>end_date</th>
+      <th>...</th>
+      <th>percentile</th>
+      <th>sample_count</th>
+      <th>approval_status</th>
+      <th>computation_id</th>
+      <th>computation</th>
+      <th>parameter_code</th>
+      <th>unit_of_measure</th>
+      <th>parent_time_series_id</th>
+      <th>parent_statistic_id</th>
+      <th>parent_statistic_name</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>2005-04-01</td>
+      <td>2005-04-30</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>30</td>
+      <td>approved</td>
+      <td>efbbe8c7-02a6-49ef-a451-6fdfbda0aa29</td>
+      <td>arithmetic_mean</td>
+      <td>00010</td>
+      <td>degC</td>
+      <td>5daec31fccbb4a80a5d6748e3d1fb0b1</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>2005-05-01</td>
+      <td>2005-05-31</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>31</td>
+      <td>approved</td>
+      <td>20e0edfb-75d4-4a6b-ab1b-d02190960df8</td>
+      <td>arithmetic_mean</td>
+      <td>00010</td>
+      <td>degC</td>
+      <td>5daec31fccbb4a80a5d6748e3d1fb0b1</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>2005-06-01</td>
+      <td>2005-06-30</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>28</td>
+      <td>approved</td>
+      <td>3ad3958c-ddb9-416e-b9fb-ea19bc296131</td>
+      <td>arithmetic_mean</td>
+      <td>00010</td>
+      <td>degC</td>
+      <td>5daec31fccbb4a80a5d6748e3d1fb0b1</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>2005-07-01</td>
+      <td>2005-07-31</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>31</td>
+      <td>approved</td>
+      <td>257f5481-1d01-4dda-9599-764fa1365a6d</td>
+      <td>arithmetic_mean</td>
+      <td>00010</td>
+      <td>degC</td>
+      <td>5daec31fccbb4a80a5d6748e3d1fb0b1</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>2005-08-01</td>
+      <td>2005-08-31</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>31</td>
+      <td>approved</td>
+      <td>b4ee1b20-9e54-43e0-b578-36d79d995eb6</td>
+      <td>arithmetic_mean</td>
+      <td>00010</td>
+      <td>degC</td>
+      <td>5daec31fccbb4a80a5d6748e3d1fb0b1</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>2199</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2021-10-01</td>
+      <td>2022-09-30</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>365</td>
+      <td>approved</td>
+      <td>a143f449-c691-49b1-8cff-46dacc393472</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>2200</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2022-10-01</td>
+      <td>2023-09-30</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>365</td>
+      <td>approved</td>
+      <td>7498963b-61c8-464d-8e98-1e0493ea7eef</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>2201</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2023-10-01</td>
+      <td>2024-09-30</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>365</td>
+      <td>approved</td>
+      <td>3dc450d1-0b54-4038-8612-8f824c436cac</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>2202</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2024-10-01</td>
+      <td>2025-09-30</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>365</td>
+      <td>approved</td>
+      <td>616a324b-f504-4974-b877-8f0a6e0b5d34</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>2203</th>
+      <td>POINT (-83.18014 30.41049)</td>
+      <td>USGS-02319394</td>
+      <td>WITHLACOOCHEE RIVER NR LEE, FLA</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>12</td>
+      <td>079</td>
+      <td>2025-10-01</td>
+      <td>2026-02-08</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>131</td>
+      <td>approved</td>
+      <td>5040325f-16e0-4192-9d04-8ef9bd41de72</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>dabac917c8ea4f66a163ddc9d3bb4840</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+  </tbody>
+</table>
+<p>2204 rows × 22 columns</p>
+</div></div>
+</div>
+</section>
+<section id="Example-3:-Day-of-year-mean-and-median-statistics-over-the-period-of-record">
+<h3>Example 3: Day-of-year mean and median statistics over the period of record<a class="headerlink" href="#Example-3:-Day-of-year-mean-and-median-statistics-over-the-period-of-record" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">get_stats_por()</span></code> summarizes the full period of record by day of year (and month of year). Here we request both the mean and median daily statistics for discharge at a monitoring location.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">x3</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_stats_por</span><span class="p">(</span>
+    <span class="n">monitoring_location_id</span><span class="o">=</span><span class="s2">"USGS-02171500"</span><span class="p">,</span>
+    <span class="n">parameter_code</span><span class="o">=</span><span class="s2">"00060"</span><span class="p">,</span>
+    <span class="n">computation_type</span><span class="o">=</span><span class="p">[</span><span class="s2">"arithmetic_mean"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">x3</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+Retrieving: observationNormals · 1 page · 756 rows
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>geometry</th>
+      <th>monitoring_location_id</th>
+      <th>monitoring_location_name</th>
+      <th>site_type</th>
+      <th>site_type_code</th>
+      <th>country_code</th>
+      <th>state_code</th>
+      <th>county_code</th>
+      <th>time_of_year</th>
+      <th>time_of_year_type</th>
+      <th>...</th>
+      <th>percentile</th>
+      <th>sample_count</th>
+      <th>approval_status</th>
+      <th>computation_id</th>
+      <th>computation</th>
+      <th>parameter_code</th>
+      <th>unit_of_measure</th>
+      <th>parent_time_series_id</th>
+      <th>parent_statistic_id</th>
+      <th>parent_statistic_name</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>01-01</td>
+      <td>day_of_year</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>82</td>
+      <td>approved</td>
+      <td>e1fdac04-fddc-4567-8b8d-5d93f344d8dc</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>218ab832dc5a4c4b9fb1d51efa232d15</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>01-02</td>
+      <td>day_of_year</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>82</td>
+      <td>approved</td>
+      <td>6362d803-c3ea-4995-9fed-133fc9e866c3</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>218ab832dc5a4c4b9fb1d51efa232d15</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>01-03</td>
+      <td>day_of_year</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>82</td>
+      <td>approved</td>
+      <td>967c4645-1a80-4c7e-85f2-30a6ce168ae9</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>218ab832dc5a4c4b9fb1d51efa232d15</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>01-04</td>
+      <td>day_of_year</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>82</td>
+      <td>approved</td>
+      <td>8275a876-ad42-4084-91c9-b651c073130a</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>218ab832dc5a4c4b9fb1d51efa232d15</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>01-05</td>
+      <td>day_of_year</td>
+      <td>...</td>
+      <td>NaN</td>
+      <td>83</td>
+      <td>approved</td>
+      <td>3eb7a658-822d-4764-ba64-f0865b5cc732</td>
+      <td>arithmetic_mean</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>218ab832dc5a4c4b9fb1d51efa232d15</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>751</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>08</td>
+      <td>month_of_year</td>
+      <td>...</td>
+      <td>50.0</td>
+      <td>84</td>
+      <td>approved</td>
+      <td>43d2e28e-aec0-43f5-8017-54ecfa00ac05</td>
+      <td>median</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>218ab832dc5a4c4b9fb1d51efa232d15</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>752</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>09</td>
+      <td>month_of_year</td>
+      <td>...</td>
+      <td>50.0</td>
+      <td>84</td>
+      <td>approved</td>
+      <td>bb3c559a-c817-4a70-b7bd-fff66c634327</td>
+      <td>median</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>218ab832dc5a4c4b9fb1d51efa232d15</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>753</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>10</td>
+      <td>month_of_year</td>
+      <td>...</td>
+      <td>50.0</td>
+      <td>84</td>
+      <td>approved</td>
+      <td>ff826c80-9362-4c38-827d-1967425e54be</td>
+      <td>median</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>218ab832dc5a4c4b9fb1d51efa232d15</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>754</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>11</td>
+      <td>month_of_year</td>
+      <td>...</td>
+      <td>50.0</td>
+      <td>84</td>
+      <td>approved</td>
+      <td>9b12252e-b12e-4971-9884-bbeae61dbd21</td>
+      <td>median</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>218ab832dc5a4c4b9fb1d51efa232d15</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+    <tr>
+      <th>755</th>
+      <td>POINT (-80.14136 33.45378)</td>
+      <td>USGS-02171500</td>
+      <td>SANTEE RIVER NEAR PINEVILLE, SC</td>
+      <td>Stream</td>
+      <td>ST</td>
+      <td>US</td>
+      <td>45</td>
+      <td>015</td>
+      <td>12</td>
+      <td>month_of_year</td>
+      <td>...</td>
+      <td>50.0</td>
+      <td>84</td>
+      <td>approved</td>
+      <td>1d9e47f5-896e-444c-ad5a-3b5629772d29</td>
+      <td>median</td>
+      <td>00060</td>
+      <td>ft^3/s</td>
+      <td>218ab832dc5a4c4b9fb1d51efa232d15</td>
+      <td>00003</td>
+      <td>Mean</td>
+    </tr>
+  </tbody>
+</table>
+<p>756 rows × 21 columns</p>
+</div></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="USGS_WaterData_SiteInventory_Examples.html" class="btn btn-neutral float-left" title="USGS dataretrieval Python Package get_monitoring_locations() Examples" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="USGS_WaterData_UnitValues_Examples.html" class="btn btn-neutral float-right" title="USGS dataretrieval Python Package get_continuous() Examples" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

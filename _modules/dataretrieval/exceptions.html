@@ -1,0 +1,563 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dataretrieval.exceptions &mdash; dataretrieval 0.1.dev1+gb221e0a31 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=f50d245b"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            dataretrieval
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../meta/installing.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../userguide/index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../examples/index.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../meta/contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../meta/license.html">License and Disclaimer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">API reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">dataretrieval</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">dataretrieval.exceptions</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for dataretrieval.exceptions</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Exception taxonomy for ``dataretrieval``.</span>
+
+<span class="sd">Every service module raises a subclass of :class:`DataRetrievalError` when a request</span>
+<span class="sd">fails, so one ``except dataretrieval.DataRetrievalError`` catches them all. That</span>
+<span class="sd">includes connection-level failures (timeouts, DNS, refused connections), which</span>
+<span class="sd">remain inside this taxonomy; no ``httpx2`` exception reaches the caller. A</span>
+<span class="sd">permanent failure is :class:`NetworkError`; a recoverable failure that</span>
+<span class="sd">exhausts retries during fan-out is a resumable ``ServiceInterrupted``.</span>
+
+<span class="sd">Most failures are an :class:`HTTPError` with the response's ``.status_code``,</span>
+<span class="sd">of which :class:`TransientError` (429 / 5xx) is the retryable subset. The rest</span>
+<span class="sd">aren't a plain status: :class:`RequestTooLarge` (with :class:`URLTooLong` /</span>
+<span class="sd">:class:`Unchunkable`), :class:`NetworkError` (a failed connection, per above),</span>
+<span class="sd">and :class:`ConfigurationError` for an unusable setting.</span>
+<span class="sd">:func:`error_for_status` maps a status to its type. ``ConfigurationError`` is</span>
+<span class="sd">the only member that is not a request failure. It reports an unusable</span>
+<span class="sd">setting or config file, raised from wherever a setting is first resolved, which,</span>
+<span class="sd">because resolution is lazy, is inside whichever getter runs first. The</span>
+<span class="sd">*warning* side of the taxonomy is defined here too: :class:`SkippedItemWarning`</span>
+<span class="sd">(specialized by :class:`SkippedRatingWarning`) for a per-item skip inside a</span>
+<span class="sd">batched retrieval, and :class:`DataCurrencyWarning` for an upstream dataset</span>
+<span class="sd">that has stopped being updated.</span>
+
+<span class="sd">This module has no third-party dependencies, so any module can import it without</span>
+<span class="sd">importing pandas or httpx2, and without risking an import cycle.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC</span><span class="p">,</span> <span class="n">datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">email.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">parsedate_to_datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"DataRetrievalError"</span><span class="p">,</span>
+    <span class="s2">"HTTPError"</span><span class="p">,</span>
+    <span class="s2">"TransientError"</span><span class="p">,</span>
+    <span class="s2">"RateLimited"</span><span class="p">,</span>
+    <span class="s2">"ServiceUnavailable"</span><span class="p">,</span>
+    <span class="s2">"RequestTooLarge"</span><span class="p">,</span>
+    <span class="s2">"URLTooLong"</span><span class="p">,</span>
+    <span class="s2">"Unchunkable"</span><span class="p">,</span>
+    <span class="s2">"NetworkError"</span><span class="p">,</span>
+    <span class="s2">"ConfigurationError"</span><span class="p">,</span>
+    <span class="s2">"DataCurrencyWarning"</span><span class="p">,</span>
+    <span class="s2">"SkippedItemWarning"</span><span class="p">,</span>
+    <span class="s2">"SkippedRatingWarning"</span><span class="p">,</span>
+    <span class="s2">"error_for_status"</span><span class="p">,</span>
+    <span class="s2">"parse_retry_after"</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<div class="viewcode-block" id="DataRetrievalError">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.DataRetrievalError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DataRetrievalError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Base class for every ``dataretrieval`` error.</span>
+
+<span class="sd">    Almost every member is a failed request, and the fields below describe</span>
+<span class="sd">    one. The exception is :class:`ConfigurationError`, which reports a configuration the</span>
+<span class="sd">    library cannot use; it appears here because configuration is resolved lazily on the</span>
+<span class="sd">    request path, so it is raised from inside a getter and one ``except</span>
+<span class="sd">    DataRetrievalError`` should cover it too. It has no status and is not retryable, so</span>
+<span class="sd">    the branching idiom below routes it to the final ``raise``.</span>
+
+<span class="sd">    Catch it to handle any USGS or EPA service failure uniformly, and branch on</span>
+<span class="sd">    the fields below without needing the concrete subclass::</span>
+
+<span class="sd">        try:</span>
+<span class="sd">            df, md = dataretrieval.waterdata.get_daily(...)</span>
+<span class="sd">        except dataretrieval.DataRetrievalError as e:</span>
+<span class="sd">            if e.retryable:  # 429 / 5xx / connection failure</span>
+<span class="sd">                time.sleep(e.retry_after or backoff)</span>
+<span class="sd">                ...  # re-issue the request</span>
+<span class="sd">            elif e.status_code == 404:  # ``None`` unless an HTTP status error</span>
+<span class="sd">                ...</span>
+<span class="sd">            else:</span>
+<span class="sd">                raise</span>
+
+<span class="sd">    Connection-level failures (timeouts, DNS) remain subclasses of this base:</span>
+<span class="sd">    :class:`NetworkError` when permanent, or a resumable</span>
+<span class="sd">    ``ServiceInterrupted`` when recoverable fan-out retries are exhausted.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: HTTP status that triggered the error, or ``None`` for errors without one</span>
+    <span class="c1">#: (connection failure, too-long URL). Set by :class:`HTTPError`.</span>
+    <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1">#: Seconds the server specified to wait before retrying (its ``Retry-After``</span>
+    <span class="c1">#: header), or ``None`` when it sent none. Set by :class:`TransientError`.</span>
+    <span class="n">retry_after</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1">#: Whether re-issuing the same request might succeed: ``True`` for the</span>
+    <span class="c1">#: transient HTTP statuses (429 / 5xx, :class:`TransientError`) and for</span>
+    <span class="c1">#: connection failures (:class:`NetworkError`); ``False`` otherwise.</span>
+    <span class="n">retryable</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="c1"># These errors get pickled back across process boundaries (a lithops /</span>
+    <span class="c1"># multiprocessing worker returns whatever it raises). Default ``BaseException``</span>
+    <span class="c1"># pickling rebuilds via ``cls(*args)``, which these subclasses cannot be rebuilt by</span>
+    <span class="c1"># (keyword-only constructor fields, and ``ChunkInterrupted`` builds its message</span>
+    <span class="c1"># internally). So reconstruct via ``__new__`` + the standard getstate/setstate</span>
+    <span class="c1"># protocol, bypassing ``__init__``; a subclass drops unpicklable state by overriding</span>
+    <span class="c1"># ``__getstate__`` (see ``ChunkInterrupted``).</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__reduce__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">_new_error</span><span class="p">,</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="p">,),</span> <span class="bp">self</span><span class="o">.</span><span class="n">__getstate__</span><span class="p">())</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__getstate__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"args"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__setstate__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">state</span> <span class="o">=</span> <span class="n">state</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">args</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"args"</span><span class="p">,</span> <span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">state</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_new_error</span><span class="p">(</span><span class="bp">cls</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">DataRetrievalError</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">DataRetrievalError</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Build a blank :class:`DataRetrievalError` for unpickling.</span>
+
+<span class="sd">    Bypasses ``__init__``; pickle then calls ``__setstate__`` to restore state.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
+
+
+<span class="c1"># --- HTTP status errors --------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="HTTPError">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.HTTPError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">HTTPError</span><span class="p">(</span><span class="n">DataRetrievalError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The service returned an error HTTP status.</span>
+
+<span class="sd">    The numeric status is on :attr:`status_code`; branch on it, e.g.</span>
+<span class="sd">    ``except HTTPError as e: ... if e.status_code == 404``. :class:`TransientError`</span>
+<span class="sd">    (429 / 5xx) is the retryable subset, and is itself an ``HTTPError``. The only</span>
+<span class="sd">    exception to "a status is an ``HTTPError``" is a request the service rejects as</span>
+<span class="sd">    too long, which is raised as :class:`URLTooLong` (a :class:`RequestTooLarge`),</span>
+<span class="sd">    *not* an ``HTTPError``. Catch :class:`DataRetrievalError` to be certain</span>
+<span class="sd">    of spanning every failure. See :func:`error_for_status` for the full mapping.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    message : str</span>
+<span class="sd">        Human-readable error message.</span>
+<span class="sd">    status_code : int</span>
+<span class="sd">        The HTTP status the service returned.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">status_code</span> <span class="o">=</span> <span class="n">status_code</span></div>
+
+
+
+<div class="viewcode-block" id="TransientError">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.TransientError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TransientError</span><span class="p">(</span><span class="n">HTTPError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A 429 or 5xx the server may not repeat on a later attempt.</span>
+
+<span class="sd">    :class:`RateLimited` covers 429 and :class:`ServiceUnavailable` covers 5xx.</span>
+
+<span class="sd">    This only classifies the condition; it does not itself retry. Whether to</span>
+<span class="sd">    retry is up to the calling path: a single-shot request raises it for the</span>
+<span class="sd">    caller to handle (e.g. wait :attr:`retry_after` seconds, then re-issue),</span>
+<span class="sd">    while the Water Data chunker retries and resumes automatically.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    message : str</span>
+<span class="sd">        Human-readable error message.</span>
+<span class="sd">    status_code : int, optional</span>
+<span class="sd">        The HTTP status the service returned. Defaults to the leaf's canonical</span>
+<span class="sd">        code (429 / 503) when omitted; :func:`error_for_status` always passes the</span>
+<span class="sd">        real status.</span>
+<span class="sd">    retry_after : float, optional</span>
+<span class="sd">        Seconds to wait before retrying, parsed from the ``Retry-After`` response</span>
+<span class="sd">        header; ``None`` when the header is absent or unparseable.</span>
+<span class="sd">    """</span>
+
+    <span class="n">retryable</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="c1">#: Canonical status a concrete transient sets when built without an</span>
+    <span class="c1">#: explicit ``status_code`` (:class:`RateLimited` = 429,</span>
+    <span class="c1">#: :class:`ServiceUnavailable` = 503). ``TransientError`` itself is abstract</span>
+    <span class="c1">#: and sets none, so constructing it bare requires ``status_code``.</span>
+    <span class="n">_DEFAULT_STATUS</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">status_code</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">retry_after</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">status_code</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">status_code</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_DEFAULT_STATUS"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">status_code</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> requires status_code "</span>
+                <span class="s2">"(only the RateLimited / ServiceUnavailable leaves default it)"</span>
+            <span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="n">status_code</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">retry_after</span> <span class="o">=</span> <span class="n">retry_after</span></div>
+
+
+
+<div class="viewcode-block" id="RateLimited">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.RateLimited">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RateLimited</span><span class="p">(</span><span class="n">TransientError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A request was rejected with HTTP 429 (too many requests)."""</span>
+
+    <span class="n">_DEFAULT_STATUS</span> <span class="o">=</span> <span class="mi">429</span></div>
+
+
+
+<div class="viewcode-block" id="ServiceUnavailable">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.ServiceUnavailable">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ServiceUnavailable</span><span class="p">(</span><span class="n">TransientError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A request was rejected with a server error (HTTP 5xx).</span>
+
+<span class="sd">    Raised by both the single-shot ``query`` path and the Water Data path, so a 5xx</span>
+<span class="sd">    is raised as one type whichever subsystem issued the request. ``.status_code``</span>
+<span class="sd">    is the actual 5xx; it falls back to 503 only on a bare hand-construction.</span>
+<span class="sd">    """</span>
+
+    <span class="n">_DEFAULT_STATUS</span> <span class="o">=</span> <span class="mi">503</span></div>
+
+
+
+<span class="c1"># --- Request can't fit (not necessarily an HTTP status) ------------------</span>
+
+
+<div class="viewcode-block" id="RequestTooLarge">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.RequestTooLarge">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RequestTooLarge</span><span class="p">(</span><span class="n">DataRetrievalError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The request is too large for the service to satisfy.</span>
+
+<span class="sd">    Base for the two ways that happens; catch it to handle either:</span>
+<span class="sd">    :class:`URLTooLong` (a single request rejected for length) and</span>
+<span class="sd">    :class:`Unchunkable` (a Water Data call the chunker could not split small</span>
+<span class="sd">    enough to fit).</span>
+<span class="sd">    """</span></div>
+
+
+
+<div class="viewcode-block" id="URLTooLong">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.URLTooLong">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">URLTooLong</span><span class="p">(</span><span class="n">RequestTooLarge</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A single request URL was too long for the service.</span>
+
+<span class="sd">    Raised on the single-shot ``query`` path (which sends one un-chunked request),</span>
+<span class="sd">    whether the URL is rejected client-side before sending or by the server</span>
+<span class="sd">    (see :func:`error_for_status`). Remediation: query fewer sites, or split the</span>
+<span class="sd">    call manually.</span>
+<span class="sd">    """</span></div>
+
+
+
+<div class="viewcode-block" id="Unchunkable">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.Unchunkable">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Unchunkable</span><span class="p">(</span><span class="n">RequestTooLarge</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""No chunking plan fits the URL byte limit.</span>
+
+<span class="sd">    Raised by the Water Data chunker when even the smallest reducible plan</span>
+<span class="sd">    (every list axis at one atom per chunk, the filter at one clause per</span>
+<span class="sd">    chunk) still exceeds the server's byte limit. Unlike</span>
+<span class="sd">    :class:`URLTooLong`, automatic splitting has already been tried. Shrink the</span>
+<span class="sd">    input lists, simplify the filter, or split the call manually.</span>
+<span class="sd">    """</span></div>
+
+
+
+<span class="c1"># --- Connection failure (no HTTP response) -------------------------------</span>
+
+
+<div class="viewcode-block" id="NetworkError">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.NetworkError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NetworkError</span><span class="p">(</span><span class="n">DataRetrievalError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The request never completed a round-trip to the service.</span>
+
+<span class="sd">    A DNS failure, refused connection, or timeout stopped it, so no HTTP</span>
+<span class="sd">    response arrived to classify.</span>
+
+<span class="sd">    Wraps the underlying ``httpx2`` transport exception, preserved on</span>
+<span class="sd">    ``__cause__``. Retryable (:attr:`~DataRetrievalError.retryable` is</span>
+<span class="sd">    ``True``), but has no ``.status_code`` because no response came back.</span>
+<span class="sd">    """</span>
+
+    <span class="n">retryable</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span></div>
+
+
+
+<span class="c1"># --- Invalid configuration -----------------------------------------------</span>
+
+
+<div class="viewcode-block" id="ConfigurationError">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.ConfigurationError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ConfigurationError</span><span class="p">(</span><span class="n">DataRetrievalError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A ``dataretrieval`` setting has a value that can't be used, so no</span>
+<span class="sd">    request was issued: an environment variable, a policy field, a malformed</span>
+<span class="sd">    ``config.toml``, or a profile the file does not define.</span>
+
+<span class="sd">    Both bases matter: ``except DataRetrievalError`` around a retrieval</span>
+<span class="sd">    catches it, and code that already treats an invalid setting as a</span>
+<span class="sd">    :class:`ValueError` keeps working. The dual base is ADR 0009.</span>
+<span class="sd">    """</span></div>
+
+
+
+<span class="c1"># --- Upstream data currency -----------------------------------------------</span>
+
+
+<div class="viewcode-block" id="DataCurrencyWarning">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.DataCurrencyWarning">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DataCurrencyWarning</span><span class="p">(</span><span class="ne">UserWarning</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""An upstream dataset is frozen, retired, or no longer updated.</span>
+
+<span class="sd">    Distinct from ``DeprecationWarning``, which states that a *name in this</span>
+<span class="sd">    package* is being removed and gives the caller something to migrate to. Here</span>
+<span class="sd">    the API is unchanged and there is nothing to migrate: the service's own data</span>
+<span class="sd">    has stopped being updated, and only the caller can decide whether that matters.</span>
+
+<span class="sd">    It is a ``UserWarning`` for that reason. Emitting it as a</span>
+<span class="sd">    ``DeprecationWarning`` would mean a downstream project running</span>
+<span class="sd">    ``-W error::DeprecationWarning`` could not call the affected getters with</span>
+<span class="sd">    their default arguments.</span>
+<span class="sd">    """</span></div>
+
+
+
+<span class="c1"># --- Skipped work ---------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="SkippedItemWarning">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.SkippedItemWarning">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SkippedItemWarning</span><span class="p">(</span><span class="ne">UserWarning</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One item of a batched retrieval was skipped; the rest were returned.</span>
+
+<span class="sd">    The policy for batch getters whose items are independent documents: an item</span>
+<span class="sd">    that fails *permanently* (so retrying would reproduce the failure) is</span>
+<span class="sd">    dropped from the result under a warning naming it, because aborting would</span>
+<span class="sd">    discard every other item's data over one failing entry. Transient failures</span>
+<span class="sd">    (429 / 5xx / timeouts / connection drops) are never skipped. They are</span>
+<span class="sd">    retried and, if retries run out, raised as a resumable interruption. Rate</span>
+<span class="sd">    limiting in particular is systematic, so skipping there would drop most of a</span>
+<span class="sd">    batch undetected, which this policy prevents.</span>
+
+<span class="sd">    A warning rather than a log line, so it is visible by default. To make any</span>
+<span class="sd">    skip fatal (strict all-or-nothing behavior)::</span>
+
+<span class="sd">        warnings.filterwarnings("error", category=SkippedItemWarning)</span>
+
+<span class="sd">    Each getter emits its own subclass (e.g.</span>
+<span class="sd">    :class:`SkippedRatingWarning`), so a filter can also target one getter.</span>
+<span class="sd">    """</span></div>
+
+
+
+<div class="viewcode-block" id="SkippedRatingWarning">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.SkippedRatingWarning">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SkippedRatingWarning</span><span class="p">(</span><span class="n">SkippedItemWarning</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A rating feature was skipped by</span>
+<span class="sd">    :func:`dataretrieval.waterdata.get_ratings`.</span>
+
+<span class="sd">    Emitted when a single STAC feature fails permanently: a stale catalog</span>
+<span class="sd">    entry (404 on its data asset), a feature with no data asset, a malformed RDB</span>
+<span class="sd">    file. The failed feature's id is absent from the returned dict. See</span>
+<span class="sd">    :class:`SkippedItemWarning` for the policy and how to escalate a skip to an</span>
+<span class="sd">    error.</span>
+<span class="sd">    """</span></div>
+
+
+
+<div class="viewcode-block" id="error_for_status">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.error_for_status">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">error_for_status</span><span class="p">(</span>
+    <span class="n">status</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">retry_after</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DataRetrievalError</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the typed :class:`DataRetrievalError` for an HTTP error *status*.</span>
+
+<span class="sd">    The only status-to-type mapping, shared by every request path (the single-shot</span>
+<span class="sd">    ``query`` path, ``waterdata``, ``streamstats``), so a given status</span>
+<span class="sd">    becomes the same type everywhere:</span>
+
+<span class="sd">    * **413, 414** -&gt; :class:`URLTooLong` (a :class:`RequestTooLarge`) -- the</span>
+<span class="sd">      "too long" semantic is more actionable than a bare status, and it matches</span>
+<span class="sd">      the client-side over-long-URL case</span>
+<span class="sd">    * **429** -&gt; :class:`RateLimited`</span>
+<span class="sd">    * **5xx** -&gt; :class:`ServiceUnavailable`</span>
+<span class="sd">    * **anything else** -&gt; :class:`HTTPError`</span>
+
+<span class="sd">    ``message`` is used verbatim; ``retry_after`` is attached only to the</span>
+<span class="sd">    transient (:class:`TransientError`) types. *status* must be an error status</span>
+<span class="sd">    (``&gt;= 400``); classifying a success or redirect is a usage error and raises</span>
+<span class="sd">    :class:`ValueError`.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">status</span> <span class="o">&lt;</span> <span class="mi">400</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"error_for_status expects an HTTP error status (&gt;= 400), got </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">status</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">413</span><span class="p">,</span> <span class="mi">414</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">URLTooLong</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="mi">429</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">RateLimited</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="n">status</span><span class="p">,</span> <span class="n">retry_after</span><span class="o">=</span><span class="n">retry_after</span><span class="p">)</span>
+    <span class="k">if</span> <span class="mi">500</span> <span class="o">&lt;=</span> <span class="n">status</span> <span class="o">&lt;</span> <span class="mi">600</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">ServiceUnavailable</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="n">status</span><span class="p">,</span> <span class="n">retry_after</span><span class="o">=</span><span class="n">retry_after</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">HTTPError</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="n">status</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="parse_retry_after">
+<a class="viewcode-back" href="../../reference/exceptions.html#dataretrieval.exceptions.parse_retry_after">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_retry_after</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Parse a ``Retry-After`` header into seconds, or ``None`` for no usable value.</span>
+
+<span class="sd">    Both header forms mean the same thing and are treated the same way: the</span>
+<span class="sd">    seconds are returned as given, however large. A value past what a caller</span>
+<span class="sd">    will wait out inline stops the retry and raises a transient with the value</span>
+<span class="sd">    on ``.retry_after``, so a long wait becomes the caller's decision (and, for</span>
+<span class="sd">    a chunked call, a resumable interruption).</span>
+
+<span class="sd">    An over-long value is kept. Dropping it would make the client retry sooner</span>
+<span class="sd">    against a service that just specified a long delay, and would deny the caller</span>
+<span class="sd">    the number it needs on ``.retry_after``. Clock skew can inflate a date-form</span>
+<span class="sd">    value, but accepting one leads to a recoverable escalation while ignoring it</span>
+<span class="sd">    leads to re-sending to a service that has already specified a delay.</span>
+
+<span class="sd">    A date that has *already* passed yields no value rather than ``0.0``. Read</span>
+<span class="sd">    literally it means "retry now", but the likelier reading is that the client</span>
+<span class="sd">    clock is ahead of the server's, and acting on it would re-send almost</span>
+<span class="sd">    immediately against a service that just specified a delay. Falling back to the</span>
+<span class="sd">    client's own bounded backoff is right under either reading. (Delta-seconds is</span>
+<span class="sd">    clock-independent, so a literal ``Retry-After: 0`` is still applied as the</span>
+<span class="sd">    instruction it is, floored by</span>
+<span class="sd">    :meth:`~dataretrieval.transport.retry.RetryPolicy.backoff`'s jitter.)</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">value</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">seconds</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">pass</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># ``inf``/``nan`` parse without error but make every later comparison</span>
+        <span class="c1"># meaningless: an infinite value would prevent retry forever and reach the</span>
+        <span class="c1"># caller on ``.retry_after``. Treat them as no value.</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">seconds</span><span class="p">)</span> <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">seconds</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">retry_at</span> <span class="o">=</span> <span class="n">parsedate_to_datetime</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">OverflowError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">retry_at</span><span class="o">.</span><span class="n">tzinfo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">retry_at</span> <span class="o">=</span> <span class="n">retry_at</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tzinfo</span><span class="o">=</span><span class="n">UTC</span><span class="p">)</span>
+    <span class="n">delay</span> <span class="o">=</span> <span class="p">(</span><span class="n">retry_at</span> <span class="o">-</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">UTC</span><span class="p">))</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">delay</span> <span class="k">if</span> <span class="n">delay</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

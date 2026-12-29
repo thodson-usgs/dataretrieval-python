@@ -1,0 +1,1040 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dataretrieval.wqp &mdash; dataretrieval 0.1.dev1+gb221e0a31 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=f50d245b"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            dataretrieval
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../meta/installing.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../userguide/index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../examples/index.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../meta/contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../meta/license.html">License and Disclaimer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">API reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">dataretrieval</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">dataretrieval.wqp</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for dataretrieval.wqp</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Download data from the Water Quality Portal (https://waterqualitydata.us).</span>
+
+<span class="sd">See https://waterqualitydata.us/webservices_documentation for the API reference.</span>
+
+<span class="sd">.. todo::</span>
+
+<span class="sd">    - implement other collections like Organization, Activity, etc.</span>
+
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">NamedTuple</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval</span><span class="w"> </span><span class="kn">import</span> <span class="n">configuration</span> <span class="k">as</span> <span class="n">_configuration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval._csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_code_csv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval._response_metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseMetadata</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval._validation</span><span class="w"> </span><span class="kn">import</span> <span class="n">require_one_of</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval.configuration</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">BaseConfiguration</span><span class="p">,</span>
+    <span class="n">_Redirectable</span><span class="p">,</span>
+    <span class="n">_register</span><span class="p">,</span>
+    <span class="n">_Retrying</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval.credentials</span><span class="w"> </span><span class="kn">import</span> <span class="n">refuse_credential_keywords</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataCurrencyWarning</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._querying</span><span class="w"> </span><span class="kn">import</span> <span class="n">_materialize_query_iterables</span><span class="p">,</span> <span class="n">_query_with_retry</span><span class="p">,</span> <span class="n">to_str</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._wqx</span><span class="w"> </span><span class="kn">import</span> <span class="n">_attach_datetime_columns</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"WqpConfiguration"</span><span class="p">,</span>
+    <span class="s2">"get_results"</span><span class="p">,</span>
+    <span class="s2">"what_sites"</span><span class="p">,</span>
+    <span class="s2">"what_organizations"</span><span class="p">,</span>
+    <span class="s2">"what_projects"</span><span class="p">,</span>
+    <span class="s2">"what_activities"</span><span class="p">,</span>
+    <span class="s2">"what_detection_limits"</span><span class="p">,</span>
+    <span class="s2">"what_habitat_metrics"</span><span class="p">,</span>
+    <span class="s2">"what_project_weights"</span><span class="p">,</span>
+    <span class="s2">"what_activity_metrics"</span><span class="p">,</span>
+    <span class="s2">"wqp_url"</span><span class="p">,</span>
+    <span class="s2">"wqx3_url"</span><span class="p">,</span>
+    <span class="s2">"WQP_Metadata"</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">httpx2</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataFrame</span>
+
+
+<span class="c1">#: Root the Water Quality Portal serves both its interfaces from. Private</span>
+<span class="c1">#: because the two builders below are the documented way to name a WQP URL;</span>
+<span class="c1">#: this is only the part they share, and the part a redirect replaces.</span>
+<span class="n">_WQP_BASE_URL</span> <span class="o">=</span> <span class="s2">"https://www.waterqualitydata.us"</span>
+
+<span class="n">result_profiles_wqx3</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"basicPhysChem"</span><span class="p">,</span> <span class="s2">"fullPhysChem"</span><span class="p">,</span> <span class="s2">"narrow"</span><span class="p">]</span>
+<span class="n">result_profiles_legacy</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"biological"</span><span class="p">,</span> <span class="s2">"narrowResult"</span><span class="p">,</span> <span class="s2">"resultPhysChem"</span><span class="p">]</span>
+<span class="n">activity_profiles_legacy</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"activity"</span><span class="p">,</span> <span class="s2">"activityAll"</span><span class="p">]</span>
+<span class="n">services_wqx3</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Activity"</span><span class="p">,</span> <span class="s2">"Result"</span><span class="p">,</span> <span class="s2">"Station"</span><span class="p">]</span>
+<span class="n">services_legacy</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"Activity"</span><span class="p">,</span>
+    <span class="s2">"ActivityMetric"</span><span class="p">,</span>
+    <span class="s2">"BiologicalMetric"</span><span class="p">,</span>
+    <span class="s2">"Organization"</span><span class="p">,</span>
+    <span class="s2">"Project"</span><span class="p">,</span>
+    <span class="s2">"ProjectMonitoringLocationWeighting"</span><span class="p">,</span>
+    <span class="s2">"Result"</span><span class="p">,</span>
+    <span class="s2">"ResultDetectionQuantitationLimit"</span><span class="p">,</span>
+    <span class="s2">"Station"</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_ProfileRule</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The ``dataProfile`` contract for one ``(service, legacy)`` pair."""</span>
+
+    <span class="n">valid</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="n">default</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+
+<span class="c1"># The dataProfile vocabulary, and any default, per service and profile.</span>
+<span class="c1"># An absent key means the service does not accept dataProfile at all.</span>
+<span class="n">_PROFILE_RULES</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">],</span> <span class="n">_ProfileRule</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="p">(</span><span class="s2">"Result"</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span> <span class="n">_ProfileRule</span><span class="p">(</span><span class="n">result_profiles_legacy</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Result"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span> <span class="n">_ProfileRule</span><span class="p">(</span><span class="n">result_profiles_wqx3</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"fullPhysChem"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"Activity"</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span> <span class="n">_ProfileRule</span><span class="p">(</span><span class="n">activity_profiles_legacy</span><span class="p">),</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_resolve_profile</span><span class="p">(</span>
+    <span class="n">service</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">legacy</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Validate ``dataProfile`` for a WQP service and apply the service default."""</span>
+    <span class="n">rule</span> <span class="o">=</span> <span class="n">_PROFILE_RULES</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">service</span><span class="p">,</span> <span class="n">legacy</span><span class="p">))</span>
+    <span class="n">profile</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dataProfile"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">profile</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">rule</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">rule</span><span class="o">.</span><span class="n">default</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">kwargs</span><span class="p">[</span><span class="s2">"dataProfile"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rule</span><span class="o">.</span><span class="n">default</span>
+        <span class="k">return</span> <span class="n">kwargs</span>
+
+    <span class="k">if</span> <span class="n">rule</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"The </span><span class="si">{</span><span class="n">service</span><span class="si">!r}</span><span class="s2"> service does not accept a dataProfile parameter. "</span>
+            <span class="sa">f</span><span class="s2">"Remove dataProfile=</span><span class="si">{</span><span class="n">profile</span><span class="si">!r}</span><span class="s2"> from your call."</span>
+        <span class="p">)</span>
+
+    <span class="n">kind</span> <span class="o">=</span> <span class="s2">"legacy"</span> <span class="k">if</span> <span class="n">legacy</span> <span class="k">else</span> <span class="s2">"WQX3.0"</span>
+    <span class="n">require_one_of</span><span class="p">(</span>
+        <span class="n">profile</span><span class="p">,</span>
+        <span class="n">rule</span><span class="o">.</span><span class="n">valid</span><span class="p">,</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"dataProfile"</span><span class="p">,</span>
+        <span class="n">context</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">service</span><span class="si">}</span><span class="s2"> service"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">kwargs</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_query_wqp</span><span class="p">(</span>
+    <span class="n">service</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">ssl_check</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+    <span class="n">legacy</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">WQP_Metadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Run one WQP getter query against the selected collection.</span>
+
+<span class="sd">    Collections with a WQX3.0 equivalent (those in :data:`services_wqx3`,</span>
+<span class="sd">    which keeps its legacy name) use :func:`wqx3_url` when ``legacy=False``</span>
+<span class="sd">    and :func:`wqp_url` otherwise. Legacy-only collections route through</span>
+<span class="sd">    :func:`_legacy_only_url`, which warns and falls back to the legacy</span>
+<span class="sd">    profile. ``dataProfile`` is validated against :data:`_PROFILE_RULES`, and</span>
+<span class="sd">    the CSV response is parsed via :func:`dataretrieval._csv.read_code_csv`.</span>
+<span class="sd">    """</span>
+    <span class="n">kwargs</span> <span class="o">=</span> <span class="n">_check_kwargs</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="n">kwargs</span> <span class="o">=</span> <span class="n">_resolve_profile</span><span class="p">(</span><span class="n">service</span><span class="p">,</span> <span class="n">legacy</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="c1"># WQX3 rejects semicolon-joined array filters, so only the legacy</span>
+    <span class="c1"># interface gets a delimiter; delimiter=None repeats the key instead.</span>
+    <span class="k">if</span> <span class="n">service</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">services_wqx3</span><span class="p">:</span>
+        <span class="n">url</span> <span class="o">=</span> <span class="n">_legacy_only_url</span><span class="p">(</span><span class="n">service</span><span class="p">,</span> <span class="n">legacy</span><span class="o">=</span><span class="n">legacy</span><span class="p">)</span>
+        <span class="n">delimiter</span> <span class="o">=</span> <span class="s2">";"</span>
+    <span class="k">elif</span> <span class="n">legacy</span><span class="p">:</span>
+        <span class="n">url</span> <span class="o">=</span> <span class="n">wqp_url</span><span class="p">(</span><span class="n">service</span><span class="p">)</span>
+        <span class="n">delimiter</span> <span class="o">=</span> <span class="s2">";"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">url</span> <span class="o">=</span> <span class="n">wqx3_url</span><span class="p">(</span><span class="n">service</span><span class="p">)</span>
+        <span class="n">delimiter</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="c1"># The legacy interface rejects true/false with HTTP 400; both accept yes/no.</span>
+    <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">key</span><span class="p">:</span> <span class="p">(</span><span class="s2">"yes"</span> <span class="k">if</span> <span class="n">value</span> <span class="k">else</span> <span class="s2">"no"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="k">else</span> <span class="n">value</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">}</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">_query_with_retry</span><span class="p">(</span>
+        <span class="n">url</span><span class="p">,</span>
+        <span class="n">payload</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span>
+        <span class="n">delimiter</span><span class="o">=</span><span class="n">delimiter</span><span class="p">,</span>
+        <span class="n">ssl_check</span><span class="o">=</span><span class="n">ssl_check</span><span class="p">,</span>
+        <span class="n">detail_from</span><span class="o">=</span><span class="n">_wqp_error_detail</span><span class="p">,</span>
+        <span class="n">adapter</span><span class="o">=</span><span class="s2">"wqp"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">read_code_csv</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="c1"># Only get_results documents the appended DateTime columns and the</span>
+    <span class="c1"># activity-start sort, so the other collections keep their parsed shape.</span>
+    <span class="k">if</span> <span class="n">service</span> <span class="o">==</span> <span class="s2">"Result"</span><span class="p">:</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="n">_attach_datetime_columns</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">df</span><span class="p">,</span> <span class="n">WQP_Metadata</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="get_results">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.get_results">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_results</span><span class="p">(</span>
+    <span class="n">ssl_check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">legacy</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">WQP_Metadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Query the WQP for results.</span>
+
+<span class="sd">    Any WQP API parameter can be passed as a keyword argument to this function.</span>
+<span class="sd">    More information about the API can be found at:</span>
+<span class="sd">    https://www.waterqualitydata.us/#advanced=true</span>
+<span class="sd">    or the beta version of the WQX3.0 API at:</span>
+<span class="sd">    https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</span>
+<span class="sd">    or the Swagger documentation at:</span>
+<span class="sd">    https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ssl_check : bool, optional</span>
+<span class="sd">        Whether to check the TLS certificate. Default is True.</span>
+<span class="sd">    legacy : bool, optional</span>
+<span class="sd">        Return the legacy WQX data profile. Default is True.</span>
+<span class="sd">    dataProfile : string, optional</span>
+<span class="sd">        Data fields returned by the query.</span>
+<span class="sd">        WQX3.0 profiles include 'fullPhysChem', 'narrow', and 'basicPhysChem'.</span>
+<span class="sd">        Legacy profiles include 'resultPhysChem', 'biological', and</span>
+<span class="sd">        'narrowResult'. For WQX3.0 queries (``legacy=False``), defaults to</span>
+<span class="sd">        'fullPhysChem'; legacy queries have no default profile.</span>
+<span class="sd">    siteid : string</span>
+<span class="sd">        Monitoring location identifier: an agency code, a hyphen, and an</span>
+<span class="sd">        identification number (Example: "USGS-05586100").</span>
+<span class="sd">    statecode : string</span>
+<span class="sd">        US state FIPS code (Example: Illinois is "US:17").</span>
+<span class="sd">    countycode : string</span>
+<span class="sd">        US county FIPS code.</span>
+<span class="sd">    huc : string or iterable of strings</span>
+<span class="sd">        Eight-digit hydrologic unit (HUC).</span>
+<span class="sd">    bBox : string or sequence of four numbers</span>
+<span class="sd">        Search bounding box as west, south, east and north, in WGS84 decimal</span>
+<span class="sd">        degrees (Example: bBox="-92.8,44.2,-88.9,46.0" or</span>
+<span class="sd">        bBox=[-92.8, 44.2, -88.9, 46.0]).</span>
+<span class="sd">    lat : string or number</span>
+<span class="sd">        Radial-search central latitude in WGS84 decimal degrees.</span>
+<span class="sd">    long : string or number</span>
+<span class="sd">        Radial-search central longitude in WGS84 decimal degrees.</span>
+<span class="sd">    within : string or number</span>
+<span class="sd">        Radial-search distance in decimal miles.</span>
+<span class="sd">    pCode : string or iterable of strings</span>
+<span class="sd">        Five-digit USGS parameter code. NWIS only.</span>
+<span class="sd">    startDateLo : string</span>
+<span class="sd">        Date of the earliest desired data-collection activity,</span>
+<span class="sd">        expressed as 'MM-DD-YYYY'.</span>
+<span class="sd">    startDateHi : string</span>
+<span class="sd">        Date of the last desired data-collection activity,</span>
+<span class="sd">        expressed as 'MM-DD-YYYY'.</span>
+<span class="sd">    characteristicName : string or iterable of strings</span>
+<span class="sd">        One or more case-sensitive characteristic names</span>
+<span class="sd">        (https://www.waterqualitydata.us/public_srsnames/).</span>
+<span class="sd">    mimeType : string</span>
+<span class="sd">        Output format. Only 'csv' is supported at this time.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame``</span>
+<span class="sd">        Formatted data returned from the API query. For each</span>
+<span class="sd">        ``&lt;prefix&gt;Date`` / ``&lt;prefix&gt;Time`` / ``&lt;prefix&gt;TimeZone`` triplet in</span>
+<span class="sd">        the response (legacy WQP uses ``&lt;prefix&gt;Time/Time`` and</span>
+<span class="sd">        ``&lt;prefix&gt;Time/TimeZoneCode``), an additional ``&lt;prefix&gt;DateTime``</span>
+<span class="sd">        column is appended containing a UTC ``Timestamp``. Original triplet</span>
+<span class="sd">        columns are preserved; unrecognized timezone codes yield ``NaT``.</span>
+<span class="sd">        Rows are sorted by ``ActivityStartDateTime`` (or ``Activity_StartDateTime``</span>
+<span class="sd">        for WQX3 responses) when present.</span>
+<span class="sd">    md : :obj:`dataretrieval.wqp.WQP_Metadata`</span>
+<span class="sd">        Custom ``dataretrieval`` metadata object pertaining to the query.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get results within a radial distance of a point</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.wqp.get_results(</span>
+<span class="sd">        ...     lat="44.2", long="-88.9", within="0.5"</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get results within a bounding box</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.wqp.get_results(bBox="-92.8,44.2,-88.9,46.0")</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get results using a new WQX3.0 profile</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.wqp.get_results(</span>
+<span class="sd">        ...     legacy=False, siteid="UTAHDWQ_WQX-4993795", dataProfile="narrow"</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">_query_wqp</span><span class="p">(</span><span class="s2">"Result"</span><span class="p">,</span> <span class="n">ssl_check</span><span class="o">=</span><span class="n">ssl_check</span><span class="p">,</span> <span class="n">legacy</span><span class="o">=</span><span class="n">legacy</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="what_sites">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.what_sites">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">what_sites</span><span class="p">(</span>
+    <span class="n">ssl_check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">legacy</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">WQP_Metadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Search WQP for sites within a region with specific data.</span>
+
+<span class="sd">    Any WQP API parameter can be passed as a keyword argument to this function.</span>
+<span class="sd">    More information about the API can be found at:</span>
+<span class="sd">    https://www.waterqualitydata.us/#advanced=true</span>
+<span class="sd">    or the beta version of the WQX3.0 API at:</span>
+<span class="sd">    https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</span>
+<span class="sd">    or the Swagger documentation at:</span>
+<span class="sd">    https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ssl_check : bool, optional</span>
+<span class="sd">        Whether to check the TLS certificate. Default is True.</span>
+<span class="sd">    legacy : bool, optional</span>
+<span class="sd">        If True, return the legacy WQX data profile and warn the user about</span>
+<span class="sd">        the issues associated with it. If False, return the new WQX3.0</span>
+<span class="sd">        profile when one is available. Defaults to True.</span>
+<span class="sd">    **kwargs : optional</span>
+<span class="sd">        Accepts the same parameters as :obj:`dataretrieval.wqp.get_results`</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md : :obj:`dataretrieval.wqp.WQP_Metadata`</span>
+<span class="sd">        Custom metadata object pertaining to the query.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get sites within a radial distance of a point</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.wqp.what_sites(</span>
+<span class="sd">        ...     lat="44.2", long="-88.9", within="2.5"</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">    """</span>
+
+    <span class="k">return</span> <span class="n">_query_wqp</span><span class="p">(</span><span class="s2">"Station"</span><span class="p">,</span> <span class="n">ssl_check</span><span class="o">=</span><span class="n">ssl_check</span><span class="p">,</span> <span class="n">legacy</span><span class="o">=</span><span class="n">legacy</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="what_organizations">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.what_organizations">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">what_organizations</span><span class="p">(</span>
+    <span class="n">ssl_check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">legacy</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">WQP_Metadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Search WQP for organizations within a region with specific data.</span>
+
+<span class="sd">    Any WQP API parameter can be passed as a keyword argument to this function.</span>
+<span class="sd">    More information about the API can be found at:</span>
+<span class="sd">    https://www.waterqualitydata.us/#advanced=true</span>
+<span class="sd">    or the beta version of the WQX3.0 API at:</span>
+<span class="sd">    https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</span>
+<span class="sd">    or the Swagger documentation at:</span>
+<span class="sd">    https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ssl_check : bool, optional</span>
+<span class="sd">        Whether to check the TLS certificate. Default is True.</span>
+<span class="sd">    legacy : bool, optional</span>
+<span class="sd">        Return the legacy WQX data profile. Default is True.</span>
+<span class="sd">    **kwargs : optional</span>
+<span class="sd">        Accepts the same parameters as :obj:`dataretrieval.wqp.get_results`</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md : :obj:`dataretrieval.wqp.WQP_Metadata`</span>
+<span class="sd">        Custom metadata object pertaining to the query.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get all organizations in the WQP</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.wqp.what_organizations()</span>
+
+<span class="sd">    """</span>
+
+    <span class="k">return</span> <span class="n">_query_wqp</span><span class="p">(</span><span class="s2">"Organization"</span><span class="p">,</span> <span class="n">ssl_check</span><span class="o">=</span><span class="n">ssl_check</span><span class="p">,</span> <span class="n">legacy</span><span class="o">=</span><span class="n">legacy</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="what_projects">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.what_projects">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">what_projects</span><span class="p">(</span>
+    <span class="n">ssl_check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">legacy</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">WQP_Metadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Search WQP for projects within a region with specific data.</span>
+
+<span class="sd">    Any WQP API parameter can be passed as a keyword argument to this function.</span>
+<span class="sd">    More information about the API can be found at:</span>
+<span class="sd">    https://www.waterqualitydata.us/#advanced=true</span>
+<span class="sd">    or the beta version of the WQX3.0 API at:</span>
+<span class="sd">    https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</span>
+<span class="sd">    or the Swagger documentation at:</span>
+<span class="sd">    https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ssl_check : bool, optional</span>
+<span class="sd">        Whether to check the TLS certificate. Default is True.</span>
+<span class="sd">    legacy : bool, optional</span>
+<span class="sd">        Return the legacy WQX data profile. Default is True.</span>
+<span class="sd">    **kwargs : optional</span>
+<span class="sd">        Accepts the same parameters as :obj:`dataretrieval.wqp.get_results`</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md : :obj:`dataretrieval.wqp.WQP_Metadata`</span>
+<span class="sd">        Custom metadata object pertaining to the query.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get projects within a HUC region</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.wqp.what_projects(huc="19")</span>
+
+<span class="sd">    """</span>
+
+    <span class="k">return</span> <span class="n">_query_wqp</span><span class="p">(</span><span class="s2">"Project"</span><span class="p">,</span> <span class="n">ssl_check</span><span class="o">=</span><span class="n">ssl_check</span><span class="p">,</span> <span class="n">legacy</span><span class="o">=</span><span class="n">legacy</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="what_activities">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.what_activities">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">what_activities</span><span class="p">(</span>
+    <span class="n">ssl_check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">legacy</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">WQP_Metadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Search WQP for activities within a region with specific data.</span>
+
+<span class="sd">    Any WQP API parameter can be passed as a keyword argument to this function.</span>
+<span class="sd">    More information about the API can be found at:</span>
+<span class="sd">    https://www.waterqualitydata.us/#advanced=true</span>
+<span class="sd">    or the beta version of the WQX3.0 API at:</span>
+<span class="sd">    https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</span>
+<span class="sd">    or the Swagger documentation at:</span>
+<span class="sd">    https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ssl_check : bool, optional</span>
+<span class="sd">        Whether to check the TLS certificate. Default is True.</span>
+<span class="sd">    legacy : bool, optional</span>
+<span class="sd">        Return the legacy WQX data profile. Default is True.</span>
+<span class="sd">    **kwargs : optional</span>
+<span class="sd">        Accepts the same parameters as :obj:`dataretrieval.wqp.get_results`</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md : :obj:`dataretrieval.wqp.WQP_Metadata`</span>
+<span class="sd">        Custom metadata object pertaining to the query.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get activities within Washington D.C.</span>
+<span class="sd">        &gt;&gt;&gt; # during a specific time period</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.wqp.what_activities(</span>
+<span class="sd">        ...     statecode="US:11",</span>
+<span class="sd">        ...     startDateLo="12-30-2019",</span>
+<span class="sd">        ...     startDateHi="01-01-2020",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get activities within Washington D.C.</span>
+<span class="sd">        &gt;&gt;&gt; # using the WQX3.0 profile during a specific time period</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.wqp.what_activities(</span>
+<span class="sd">        ...     legacy=False,</span>
+<span class="sd">        ...     statecode="US:11",</span>
+<span class="sd">        ...     startDateLo="12-30-2019",</span>
+<span class="sd">        ...     startDateHi="01-01-2020",</span>
+<span class="sd">        ... )</span>
+<span class="sd">    """</span>
+
+    <span class="k">return</span> <span class="n">_query_wqp</span><span class="p">(</span><span class="s2">"Activity"</span><span class="p">,</span> <span class="n">ssl_check</span><span class="o">=</span><span class="n">ssl_check</span><span class="p">,</span> <span class="n">legacy</span><span class="o">=</span><span class="n">legacy</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="what_detection_limits">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.what_detection_limits">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">what_detection_limits</span><span class="p">(</span>
+    <span class="n">ssl_check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">legacy</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">WQP_Metadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Search WQP for result detection limits within a region with specific data.</span>
+
+<span class="sd">    Any WQP API parameter can be passed as a keyword argument to this function.</span>
+<span class="sd">    More information about the API can be found at:</span>
+<span class="sd">    https://www.waterqualitydata.us/#advanced=true</span>
+<span class="sd">    or the beta version of the WQX3.0 API at:</span>
+<span class="sd">    https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</span>
+<span class="sd">    or the Swagger documentation at:</span>
+<span class="sd">    https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ssl_check : bool</span>
+<span class="sd">        Whether to check the TLS certificate. Default is True.</span>
+<span class="sd">    legacy : bool</span>
+<span class="sd">        Return the legacy WQX data profile. Default is True.</span>
+<span class="sd">    **kwargs : optional</span>
+<span class="sd">        Accepts the same parameters as :obj:`dataretrieval.wqp.get_results`</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md : :obj:`dataretrieval.wqp.WQP_Metadata`</span>
+<span class="sd">        Custom metadata object pertaining to the query.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get detection limits for Nitrite measurements in Rhode Island</span>
+<span class="sd">        &gt;&gt;&gt; # between specific dates</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.wqp.what_detection_limits(</span>
+<span class="sd">        ...     statecode="US:44",</span>
+<span class="sd">        ...     characteristicName="Nitrite",</span>
+<span class="sd">        ...     startDateLo="01-01-2021",</span>
+<span class="sd">        ...     startDateHi="02-20-2021",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">    """</span>
+
+    <span class="k">return</span> <span class="n">_query_wqp</span><span class="p">(</span>
+        <span class="s2">"ResultDetectionQuantitationLimit"</span><span class="p">,</span>
+        <span class="n">ssl_check</span><span class="o">=</span><span class="n">ssl_check</span><span class="p">,</span>
+        <span class="n">legacy</span><span class="o">=</span><span class="n">legacy</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="what_habitat_metrics">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.what_habitat_metrics">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">what_habitat_metrics</span><span class="p">(</span>
+    <span class="n">ssl_check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">legacy</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">WQP_Metadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Search WQP for habitat metrics within a region with specific data.</span>
+
+<span class="sd">    Any WQP API parameter can be passed as a keyword argument to this function.</span>
+<span class="sd">    More information about the API can be found at:</span>
+<span class="sd">    https://www.waterqualitydata.us/#advanced=true</span>
+<span class="sd">    or the beta version of the WQX3.0 API at:</span>
+<span class="sd">    https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</span>
+<span class="sd">    or the Swagger documentation at:</span>
+<span class="sd">    https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ssl_check : bool</span>
+<span class="sd">        Whether to check the TLS certificate. Default is True.</span>
+<span class="sd">    legacy : bool</span>
+<span class="sd">        Return the legacy WQX data profile. Default is True.</span>
+<span class="sd">    **kwargs : optional</span>
+<span class="sd">        Accepts the same parameters as :obj:`dataretrieval.wqp.get_results`</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md : :obj:`dataretrieval.wqp.WQP_Metadata`</span>
+<span class="sd">        Custom metadata object pertaining to the query.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get habitat metrics for a state (Rhode Island in this case)</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.wqp.what_habitat_metrics(statecode="US:44")</span>
+
+<span class="sd">    """</span>
+
+    <span class="k">return</span> <span class="n">_query_wqp</span><span class="p">(</span><span class="s2">"BiologicalMetric"</span><span class="p">,</span> <span class="n">ssl_check</span><span class="o">=</span><span class="n">ssl_check</span><span class="p">,</span> <span class="n">legacy</span><span class="o">=</span><span class="n">legacy</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="what_project_weights">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.what_project_weights">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">what_project_weights</span><span class="p">(</span>
+    <span class="n">ssl_check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">legacy</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">WQP_Metadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Search WQP for project weights within a region with specific data.</span>
+
+<span class="sd">    Any WQP API parameter can be passed as a keyword argument to this function.</span>
+<span class="sd">    More information about the API can be found at:</span>
+<span class="sd">    https://www.waterqualitydata.us/#advanced=true</span>
+<span class="sd">    or the beta version of the WQX3.0 API at:</span>
+<span class="sd">    https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</span>
+<span class="sd">    or the Swagger documentation at:</span>
+<span class="sd">    https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ssl_check : bool</span>
+<span class="sd">        Whether to check the TLS certificate. Default is True.</span>
+<span class="sd">    legacy : bool</span>
+<span class="sd">        Return the legacy WQX data profile. Default is True.</span>
+<span class="sd">    **kwargs : optional</span>
+<span class="sd">        Accepts the same parameters as :obj:`dataretrieval.wqp.get_results`</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md : :obj:`dataretrieval.wqp.WQP_Metadata`</span>
+<span class="sd">        Custom metadata object pertaining to the query.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get project weights for a state (North Dakota in this case)</span>
+<span class="sd">        &gt;&gt;&gt; # within a set time period</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.wqp.what_project_weights(</span>
+<span class="sd">        ...     statecode="US:38",</span>
+<span class="sd">        ...     startDateLo="01-01-2006",</span>
+<span class="sd">        ...     startDateHi="01-01-2009",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">    """</span>
+
+    <span class="k">return</span> <span class="n">_query_wqp</span><span class="p">(</span>
+        <span class="s2">"ProjectMonitoringLocationWeighting"</span><span class="p">,</span>
+        <span class="n">ssl_check</span><span class="o">=</span><span class="n">ssl_check</span><span class="p">,</span>
+        <span class="n">legacy</span><span class="o">=</span><span class="n">legacy</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="what_activity_metrics">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.what_activity_metrics">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">what_activity_metrics</span><span class="p">(</span>
+    <span class="n">ssl_check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">legacy</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">WQP_Metadata</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Search WQP for activity metrics within a region with specific data.</span>
+
+<span class="sd">    Any WQP API parameter can be passed as a keyword argument to this function.</span>
+<span class="sd">    More information about the API can be found at:</span>
+<span class="sd">    https://www.waterqualitydata.us/#advanced=true</span>
+<span class="sd">    or the beta version of the WQX3.0 API at:</span>
+<span class="sd">    https://www.waterqualitydata.us/beta/#mimeType=csv&amp;providers=NWIS&amp;providers=STORET</span>
+<span class="sd">    or the Swagger documentation at:</span>
+<span class="sd">    https://www.waterqualitydata.us/data/swagger-ui/index.html?docExpansion=none&amp;url=/data/v3/api-docs#/</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ssl_check : bool</span>
+<span class="sd">        Whether to check the TLS certificate. Default is True.</span>
+<span class="sd">    legacy : bool</span>
+<span class="sd">        Return the legacy WQX data profile. Default is True.</span>
+<span class="sd">    **kwargs : optional</span>
+<span class="sd">        Accepts the same parameters as :obj:`dataretrieval.wqp.get_results`</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    df : ``pandas.DataFrame``</span>
+<span class="sd">        Formatted data returned from the API query.</span>
+<span class="sd">    md : :obj:`dataretrieval.wqp.WQP_Metadata`</span>
+<span class="sd">        Custom metadata object pertaining to the query.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    .. code::</span>
+
+<span class="sd">        &gt;&gt;&gt; # Get activity metrics for a state (North Dakota in this case)</span>
+<span class="sd">        &gt;&gt;&gt; # within a set time period</span>
+<span class="sd">        &gt;&gt;&gt; df, md = dataretrieval.wqp.what_activity_metrics(</span>
+<span class="sd">        ...     statecode="US:38",</span>
+<span class="sd">        ...     startDateLo="07-01-2006",</span>
+<span class="sd">        ...     startDateHi="12-01-2006",</span>
+<span class="sd">        ... )</span>
+
+<span class="sd">    """</span>
+
+    <span class="k">return</span> <span class="n">_query_wqp</span><span class="p">(</span><span class="s2">"ActivityMetric"</span><span class="p">,</span> <span class="n">ssl_check</span><span class="o">=</span><span class="n">ssl_check</span><span class="p">,</span> <span class="n">legacy</span><span class="o">=</span><span class="n">legacy</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_validate_service</span><span class="p">(</span><span class="n">service</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">valid_services</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">profile</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Validate a service against one WQP profile's supported endpoints."""</span>
+    <span class="n">require_one_of</span><span class="p">(</span><span class="n">service</span><span class="p">,</span> <span class="n">valid_services</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"service"</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="n">profile</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_service_base</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The WQP root this call targets: a block's redirect, or the portal's own.</span>
+
+<span class="sd">    The portal serves the legacy and WQX3 interfaces from one root under</span>
+<span class="sd">    different paths, so a ``WqpConfiguration(base_url=...)`` names that root and</span>
+<span class="sd">    both use it (ADR 0011).</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">_configuration</span><span class="o">.</span><span class="n">base_url</span><span class="p">(</span><span class="n">adapter</span><span class="o">=</span><span class="s2">"wqp"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">_WQP_BASE_URL</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="wqp_url">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.wqp_url">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">wqp_url</span><span class="p">(</span><span class="n">service</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Construct the WQP URL for a given service."""</span>
+
+    <span class="n">_warn_legacy_use</span><span class="p">()</span>
+    <span class="n">_validate_service</span><span class="p">(</span><span class="n">service</span><span class="p">,</span> <span class="n">services_legacy</span><span class="p">,</span> <span class="s2">"Legacy"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_service_base</span><span class="p">()</span><span class="si">}</span><span class="s2">/data/</span><span class="si">{</span><span class="n">service</span><span class="si">}</span><span class="s2">/Search?"</span></div>
+
+
+
+<div class="viewcode-block" id="wqx3_url">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.wqx3_url">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">wqx3_url</span><span class="p">(</span><span class="n">service</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Construct the WQP URL for a given WQX 3.0 service."""</span>
+
+    <span class="n">_warn_wqx3_use</span><span class="p">()</span>
+    <span class="n">_validate_service</span><span class="p">(</span><span class="n">service</span><span class="p">,</span> <span class="n">services_wqx3</span><span class="p">,</span> <span class="s2">"WQX3.0"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_service_base</span><span class="p">()</span><span class="si">}</span><span class="s2">/wqx3/</span><span class="si">{</span><span class="n">service</span><span class="si">}</span><span class="s2">/search?"</span></div>
+
+
+
+<div class="viewcode-block" id="WQP_Metadata">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.WQP_Metadata">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">WQP_Metadata</span><span class="p">(</span><span class="n">BaseMetadata</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Metadata class for WQP service, derived from BaseMetadata.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    url : str</span>
+<span class="sd">        Response url</span>
+<span class="sd">    query_time : datetime.timedelta</span>
+<span class="sd">        Response elapsed time</span>
+<span class="sd">    header : httpx2.Headers</span>
+<span class="sd">        Response headers</span>
+<span class="sd">    comment : None</span>
+<span class="sd">        WQP does not return comments.</span>
+<span class="sd">    site_info : tuple[pd.DataFrame, WQP_Metadata] | None</span>
+<span class="sd">        Site information (via ``what_sites``) if the query included a ``siteid``.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="WQP_Metadata.__init__">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.WQP_Metadata.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">httpx2</span><span class="o">.</span><span class="n">Response</span><span class="p">,</span> <span class="o">**</span><span class="n">parameters</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Generate the standard metadata set, plus WQP-specific metadata.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        response : ``httpx2.Response``</span>
+<span class="sd">            Response object from the ``httpx2`` module.</span>
+
+<span class="sd">        parameters : dict</span>
+<span class="sd">            Unpacked dictionary of the parameters supplied in the request.</span>
+
+<span class="sd">        """</span>
+
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span> <span class="o">=</span> <span class="n">parameters</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">site_info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">WQP_Metadata</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Site information for the query.</span>
+
+<span class="sd">        Populated (via :func:`dataretrieval.wqp.what_sites`) when the query</span>
+<span class="sd">        included a ``siteid`` (the WQP site identifier, e.g.</span>
+<span class="sd">        ``"USGS-05586100"``); ``None`` otherwise.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        df : ``pandas.DataFrame``</span>
+<span class="sd">            Site data returned by ``wqp.what_sites``.</span>
+<span class="sd">        md : :obj:`dataretrieval.wqp.WQP_Metadata`</span>
+<span class="sd">            A WQP_Metadata object.</span>
+<span class="sd">        """</span>
+        <span class="n">siteid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parameters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"siteid"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">siteid</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">what_sites</span><span class="p">(</span><span class="n">siteid</span><span class="o">=</span><span class="n">siteid</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_kwargs</span><span class="p">(</span><span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Check kwargs for unsupported parameters.</span>
+
+<span class="sd">    Every WQP getter's ``**kwargs`` passes through here before it becomes the</span>
+<span class="sd">    query payload, so this is the one place where a credential-shaped name is</span>
+<span class="sd">    rejected. The predicate is the credentials leaf's, shared with Water Data's</span>
+<span class="sd">    ``**queryables`` passthrough: ``api_key=`` is a plausible guess on any</span>
+<span class="sd">    getter now that ``configure(Configuration(api_key=...))`` is the documented form,</span>
+<span class="sd">    and this is the adapter with the widest passthrough: ten getters, whose</span>
+<span class="sd">    filter names the portal rather than this package defines. The returned</span>
+<span class="sd">    payload materializes non-string iterables as lists so one-shot iterators</span>
+<span class="sd">    remain reusable by both request serialization and response metadata, except</span>
+<span class="sd">    ``bBox``, which is joined into one comma-separated value, the only form WQP</span>
+<span class="sd">    accepts. ``zip=True``, and ``zip="yes"`` in any case, raise</span>
+<span class="sd">    :class:`NotImplementedError`, because WQP then returns a zip archive and the</span>
+<span class="sd">    response is parsed as CSV.</span>
+<span class="sd">    """</span>
+    <span class="n">refuse_credential_keywords</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="n">mimetype</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mimeType"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">mimetype</span> <span class="o">==</span> <span class="s2">"geojson"</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+            <span class="s2">"GeoJSON is not supported by this package. Pass mimeType='csv' "</span>
+            <span class="s2">"(the default); coordinates are not in the default Result "</span>
+            <span class="s2">"profile -- get them from dataretrieval.wqp.what_sites "</span>
+            <span class="s2">"(LatitudeMeasure/LongitudeMeasure), from the returned "</span>
+            <span class="s2">"metadata's .site_info, or by passing legacy=False, whose "</span>
+            <span class="s2">"WQX3.0 profiles include Location_Latitude/Location_Longitude."</span>
+        <span class="p">)</span>
+    <span class="k">elif</span> <span class="n">mimetype</span> <span class="o">!=</span> <span class="s2">"csv"</span> <span class="ow">and</span> <span class="n">mimetype</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Invalid mimeType: </span><span class="si">{</span><span class="n">mimetype</span><span class="si">!r}</span><span class="s2">. Pass mimeType='csv', or omit it "</span>
+            <span class="s2">"-- csv is the only format this package parses."</span>
+        <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s2">"mimeType"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"csv"</span>
+
+    <span class="c1"># ``is True``, because zip=1 equals True and does not request an archive.</span>
+    <span class="c1"># WQX3 returns an archive for "yes" in any case.</span>
+    <span class="n">zip_flag</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"zip"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">zip_flag</span> <span class="ow">is</span> <span class="kc">True</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">zip_flag</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"yes"</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"zip=</span><span class="si">{</span><span class="n">kwargs</span><span class="p">[</span><span class="s1">'zip'</span><span class="p">]</span><span class="si">!r}</span><span class="s2"> requests a zip archive, which this package "</span>
+            <span class="s2">"cannot parse. Omit zip, or pass zip='no', to receive the CSV."</span>
+        <span class="p">)</span>
+
+    <span class="n">kwargs</span> <span class="o">=</span> <span class="n">_materialize_query_iterables</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bBox"</span><span class="p">),</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="c1"># Both interfaces accept a box only as one comma-separated value.</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s2">"bBox"</span><span class="p">]</span> <span class="o">=</span> <span class="n">to_str</span><span class="p">(</span><span class="n">kwargs</span><span class="p">[</span><span class="s2">"bBox"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">kwargs</span>
+
+
+<span class="c1"># WQP sends ``299 WQP "text"``, with a ``"`` in the text replaced by ``'`` and</span>
+<span class="c1"># no backslash escapes; httpx2 joins repeated headers with ", ". Warnings from</span>
+<span class="c1"># other agents, such as a proxy, are not WQP's reason.</span>
+<span class="n">_WARNING_TEXT</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'299\s+WQP\s+"([^"]*)"'</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_wqp_error_detail</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">httpx2</span><span class="o">.</span><span class="n">Response</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Read WQP's reason for rejecting a query, if the response includes one.</span>
+
+<span class="sd">    The legacy interface sends it in a ``Warning`` header, such as</span>
+<span class="sd">    ``299 WQP "The value of sorted=true must match the format yes|no"``, with</span>
+<span class="sd">    an empty body. WQX3 sends it as the first line of a ``text/plain`` body.</span>
+<span class="sd">    Passed to :func:`~dataretrieval._querying._raise_for_status` as</span>
+<span class="sd">    ``detail_from``, so the raised message includes it.</span>
+<span class="sd">    """</span>
+    <span class="n">reasons</span> <span class="o">=</span> <span class="n">_WARNING_TEXT</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"warning"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">reasons</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">reasons</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"content-type"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"text/plain"</span><span class="p">):</span>
+        <span class="n">first_line</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">first_line</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span> <span class="ow">or</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_warn_wqx3_use</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"Support for the WQX3.0 profiles is experimental. "</span>
+        <span class="s2">"Queries may be slow or fail intermittently."</span>
+    <span class="p">)</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="ne">UserWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_warn_legacy_use</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"This function call will return the legacy WQX format, "</span>
+        <span class="s2">"which means USGS data have not been updated since March 2024. "</span>
+        <span class="s2">"Please review the dataretrieval-python documentation for more "</span>
+        <span class="s2">"information on updated WQX3.0 profiles. Setting `legacy=False` "</span>
+        <span class="s2">"will remove this warning."</span>
+    <span class="p">)</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">DataCurrencyWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_warn_wqx3_unavailable</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="c1"># stacklevel=4: warn -&gt; _warn_wqx3_unavailable -&gt; _legacy_only_url -&gt;</span>
+    <span class="c1"># _query_wqp -&gt; what_*, so the warning is attributed to the public call.</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="s2">"WQX3.0 profile not available, returning legacy profile."</span><span class="p">,</span>
+        <span class="ne">UserWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_legacy_only_url</span><span class="p">(</span><span class="n">service</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">legacy</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""URL builder for WQP services that have no WQX3.0 equivalent.</span>
+
+<span class="sd">    Passing ``legacy=False`` to one of these helpers emits a ``UserWarning``</span>
+<span class="sd">    explaining the fallback and *also* suppresses the legacy</span>
+<span class="sd">    :class:`~dataretrieval.exceptions.DataCurrencyWarning` that ``wqp_url``</span>
+<span class="sd">    would otherwise raise. That warning's message states that setting</span>
+<span class="sd">    ``legacy=False`` removes it, which is false for endpoints that have no</span>
+<span class="sd">    WQX3.0 alternative.</span>
+<span class="sd">    """</span>
+    <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">legacy</span><span class="p">:</span>
+            <span class="n">_warn_wqx3_unavailable</span><span class="p">()</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">DataCurrencyWarning</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">wqp_url</span><span class="p">(</span><span class="n">service</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="WqpConfiguration">
+<a class="viewcode-back" href="../../reference/wqp.html#dataretrieval.wqp.WqpConfiguration">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">WqpConfiguration</span><span class="p">(</span><span class="n">_Redirectable</span><span class="p">,</span> <span class="n">_Retrying</span><span class="p">,</span> <span class="n">BaseConfiguration</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Settings for Water Quality Portal calls alone.</span>
+
+<span class="sd">    No fan-out settings: a WQP query is served by a single request, so a</span>
+<span class="sd">    concurrency cap could only report a number nothing reads.</span>
+
+<span class="sd">    Declared here, in the module that reads it (ADR 0011).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    retries : int, optional</span>
+<span class="sd">        Retries attempted after a transient failure; ``0`` disables retrying.</span>
+<span class="sd">    stall_timeout : float, optional</span>
+<span class="sd">        Seconds a call may go without receiving any data before retrying</span>
+<span class="sd">        stops.</span>
+<span class="sd">    base_url : str, optional</span>
+<span class="sd">        Root to send WQP requests to. Both</span>
+<span class="sd">        interfaces are built on it, so one value redirects the legacy ``/data/``</span>
+<span class="sd">        and the WQX3 ``/wqx3/`` paths together. Code only: the file and</span>
+<span class="sd">        the environment reject it.</span>
+<span class="sd">    """</span>
+
+    <span class="n">adapter</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"wqp"</span></div>
+
+
+
+<span class="n">_register</span><span class="p">(</span><span class="n">WqpConfiguration</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

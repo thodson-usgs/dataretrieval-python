@@ -1,0 +1,1469 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discrete water-quality samples: get_samples &mdash; dataretrieval 0.1.dev1+gb221e0a31 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f50d245b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Daily statistics: get_stats_por and get_stats_date_range" href="USGS_WaterData_DailyStatistics_Examples.html" />
+    <link rel="prev" title="Introduction to the USGS Water Data APIs" href="USGS_WaterData_Introduction_Examples.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            dataretrieval
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../meta/installing.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../userguide/index.html">User Guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Examples</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#introduction-to-the-waterdata-module-of-dataretrieval">Introduction to the <code class="docutils literal notranslate"><span class="pre">waterdata</span></code> module of <code class="docutils literal notranslate"><span class="pre">dataretrieval</span></code></a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#usgs-water-data-api-vignettes">USGS Water Data API vignettes</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_Introduction_Examples.html">Introduction to the USGS Water Data APIs</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Discrete water-quality samples: <code class="docutils literal notranslate"><span class="pre">get_samples</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#Retrieving-data-from-a-known-site">Retrieving data from a known site</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Return-data-types">Return data types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Geographic-filters">Geographic filters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Additional-query-parameters">Additional query parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Data-discovery">Data discovery</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#More-help">More help</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_DailyStatistics_Examples.html">Daily statistics: <code class="docutils literal notranslate"><span class="pre">get_stats_por</span></code> and <code class="docutils literal notranslate"><span class="pre">get_stats_date_range</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_ContinuousData_Examples.html">Continuous Data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterData_ReferenceLists_Examples.html">USGS Reference Lists</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_WaterUse_Examples.html">USGS Water-Use Data (NWDC)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="USGS_NGWMN_Examples.html">National Ground-Water Monitoring Network (NGWMN)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#simple-uses-of-the-dataretrieval-package">Simple uses of the <code class="docutils literal notranslate"><span class="pre">dataretrieval</span></code> package</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#example-notebooks-from-hydroshare">Example Notebooks from Hydroshare</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#using-dataretrieval-to-obtain-national-trends-in-peak-annual-streamflow">Using <code class="docutils literal notranslate"><span class="pre">dataretrieval</span></code> to obtain national trends in peak annual streamflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#duplicating-the-r-dataretrieval-vignettes-functionality">Duplicating the R <code class="docutils literal notranslate"><span class="pre">dataRetrieval</span></code> vignettes functionality</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meta/contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meta/license.html">License and Disclaimer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">API reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">dataretrieval</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Examples</a></li>
+      <li class="breadcrumb-item active">Discrete water-quality samples: <code class="docutils literal notranslate"><span class="pre">get_samples</span></code></li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/examples/USGS_WaterData_DiscreteSamples_Examples.nblink.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="Discrete-water-quality-samples:-get_samples">
+<h1>Discrete water-quality samples: <code class="docutils literal notranslate"><span class="pre">get_samples</span></code><a class="headerlink" href="#Discrete-water-quality-samples:-get_samples" title="Link to this heading"></a></h1>
+<p>As USGS retires the legacy NWIS discrete water-quality services, the new <em>Water Data for the Nation</em> samples service takes their place. In Python, three functions in <code class="docutils literal notranslate"><span class="pre">dataretrieval.waterdata</span></code> expose it:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">get_samples</span></code>: retrieve discrete water-quality results (or, with <code class="docutils literal notranslate"><span class="pre">service=</span></code>, the matching locations, activities, projects, or organizations).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_samples_summary</span></code>: summarize what data a single site has.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_codes</span></code>: list the allowable values for the categorical query arguments.</p></li>
+</ul>
+<p>We’ll cover retrieving data from a known site, using geographic filters, and discovering what data are available. The interactive web UI is at <a class="reference external" href="https://waterdata.usgs.gov/download-samples/">https://waterdata.usgs.gov/download-samples/</a> and the API docs are at <a class="reference external" href="https://api.waterdata.usgs.gov/samples-data/docs">https://api.waterdata.usgs.gov/samples-data/docs</a>.</p>
+<blockquote>
+<div><p>Column names: unlike the OGC <code class="docutils literal notranslate"><span class="pre">get_daily</span></code> / <code class="docutils literal notranslate"><span class="pre">get_monitoring_locations</span></code> functions, the samples service uses WQX3-style names such as <code class="docutils literal notranslate"><span class="pre">Location_Latitude</span></code>, <code class="docutils literal notranslate"><span class="pre">Activity_StartDateTime</span></code>, and <code class="docutils literal notranslate"><span class="pre">Result_Measure</span></code>.</p>
+</div></blockquote>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval</span><span class="w"> </span><span class="kn">import</span> <span class="n">waterdata</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval.waterdata</span><span class="w"> </span><span class="kn">import</span> <span class="n">PROFILE_LOOKUP</span>
+
+<span class="o">%</span><span class="k">matplotlib</span> inline
+<span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s2">"figure.figsize"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">map_sites</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">""</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Static scatter plot of sample-site locations. Use folium for interactive."""</span>
+    <span class="n">lon</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Location_Longitude"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+    <span class="n">lat</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Location_Latitude"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"red"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Longitude"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Latitude"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">df</span><span class="p">)</span><span class="si">}</span><span class="s2"> sites)"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<section id="Retrieving-data-from-a-known-site">
+<h2>Retrieving data from a known site<a class="headerlink" href="#Retrieving-data-from-a-known-site" title="Link to this heading"></a></h2>
+<p>Given a USGS site, <code class="docutils literal notranslate"><span class="pre">get_samples_summary</span></code> reports what discrete-sample data are available there: one row per (characteristic group, characteristic, user-supplied characteristic) with result and activity counts.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">site</span> <span class="o">=</span> <span class="s2">"USGS-04183500"</span>
+<span class="n">data_at_site</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_samples_summary</span><span class="p">(</span><span class="n">monitoringLocationIdentifier</span><span class="o">=</span><span class="n">site</span><span class="p">)</span>
+<span class="n">data_at_site</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"resultCount"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_4038/3713017147.py:2: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  data_at_site, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=site)
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>monitoringLocationIdentifier</th>
+      <th>characteristicGroup</th>
+      <th>characteristic</th>
+      <th>characteristicUserSupplied</th>
+      <th>resultCount</th>
+      <th>activityCount</th>
+      <th>firstActivity</th>
+      <th>mostRecentActivity</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>92</th>
+      <td>USGS-04183500</td>
+      <td>Physical</td>
+      <td>Stream flow, instantaneous</td>
+      <td>Discharge, instantaneous</td>
+      <td>2556</td>
+      <td>1278</td>
+      <td>1971-10-05</td>
+      <td>2026-09-29</td>
+    </tr>
+    <tr>
+      <th>87</th>
+      <td>USGS-04183500</td>
+      <td>Physical</td>
+      <td>Height, gage</td>
+      <td>Gage height, above datum</td>
+      <td>2471</td>
+      <td>1237</td>
+      <td>2013-10-23</td>
+      <td>2026-12-17</td>
+    </tr>
+    <tr>
+      <th>75</th>
+      <td>USGS-04183500</td>
+      <td>Nutrient</td>
+      <td>Phosphorus</td>
+      <td>Phosphorus as phosphorus, water, unfiltered</td>
+      <td>1322</td>
+      <td>1322</td>
+      <td>1969-07-30</td>
+      <td>2026-11-04</td>
+    </tr>
+    <tr>
+      <th>69</th>
+      <td>USGS-04183500</td>
+      <td>Nutrient</td>
+      <td>Organic Nitrogen</td>
+      <td>Organic nitrogen as nitrogen, water, unfiltered</td>
+      <td>1316</td>
+      <td>1316</td>
+      <td>1969-07-30</td>
+      <td>2026-11-04</td>
+    </tr>
+    <tr>
+      <th>54</th>
+      <td>USGS-04183500</td>
+      <td>Nutrient</td>
+      <td>Ammonia and ammonium</td>
+      <td>Total ammonia (NH4+ and NH3) as ammonium, wate...</td>
+      <td>1260</td>
+      <td>1260</td>
+      <td>1971-10-05</td>
+      <td>2026-11-04</td>
+    </tr>
+    <tr>
+      <th>56</th>
+      <td>USGS-04183500</td>
+      <td>Nutrient</td>
+      <td>Ammonia and ammonium</td>
+      <td>Total ammonia (NH4+ and NH3) as nitrogen, wate...</td>
+      <td>1260</td>
+      <td>1260</td>
+      <td>1971-10-05</td>
+      <td>2026-11-04</td>
+    </tr>
+    <tr>
+      <th>58</th>
+      <td>USGS-04183500</td>
+      <td>Nutrient</td>
+      <td>Inorganic nitrogen (nitrate and nitrite)</td>
+      <td>Nitrate plus nitrite as nitrogen, water, filtered</td>
+      <td>1229</td>
+      <td>1229</td>
+      <td>2013-10-23</td>
+      <td>2026-11-04</td>
+    </tr>
+    <tr>
+      <th>70</th>
+      <td>USGS-04183500</td>
+      <td>Nutrient</td>
+      <td>Orthophosphate</td>
+      <td>Orthophosphate as orthophosphate, water, filtered</td>
+      <td>1228</td>
+      <td>1228</td>
+      <td>2013-10-23</td>
+      <td>2026-11-04</td>
+    </tr>
+    <tr>
+      <th>60</th>
+      <td>USGS-04183500</td>
+      <td>Nutrient</td>
+      <td>Kjeldahl nitrogen</td>
+      <td>Total ammonia (NH4+ and NH3) plus organic nitr...</td>
+      <td>1228</td>
+      <td>1228</td>
+      <td>2013-10-23</td>
+      <td>2026-11-04</td>
+    </tr>
+    <tr>
+      <th>71</th>
+      <td>USGS-04183500</td>
+      <td>Nutrient</td>
+      <td>Orthophosphate</td>
+      <td>Orthophosphate as phosphorus, water, filtered</td>
+      <td>1228</td>
+      <td>1228</td>
+      <td>2013-10-23</td>
+      <td>2026-11-04</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+<p>Note the <code class="docutils literal notranslate"><span class="pre">characteristicUserSupplied</span></code> column: asking for a bare characteristic like <em>Phosphorus</em> would return both filtered and unfiltered values mixed together. <code class="docutils literal notranslate"><span class="pre">characteristicUserSupplied</span></code> is a specific descriptor (similar to a long-form USGS parameter code) that lets you isolate the constituent you want. To pull the underlying data, use <code class="docutils literal notranslate"><span class="pre">get_samples</span></code>:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">user_char</span> <span class="o">=</span> <span class="s2">"Phosphorus as phosphorus, water, unfiltered"</span>
+<span class="n">phos_data</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_samples</span><span class="p">(</span>
+    <span class="n">monitoringLocationIdentifier</span><span class="o">=</span><span class="n">site</span><span class="p">,</span>
+    <span class="n">characteristicUserSupplied</span><span class="o">=</span><span class="n">user_char</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"default ('fullphyschem') profile -&gt; </span><span class="si">{</span><span class="n">phos_data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> columns"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_4038/198475073.py:2: DeprecationWarning: The &#39;characteristicUserSupplied&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;characteristic_user_supplied&#39; instead.
+  phos_data, _ = waterdata.get_samples(
+/tmp/ipykernel_4038/198475073.py:2: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  phos_data, _ = waterdata.get_samples(
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+default (&#39;fullphyschem&#39;) profile -&gt; 187 columns
+</pre></div></div>
+</div>
+<p>The default profile (<code class="docutils literal notranslate"><span class="pre">fullphyschem</span></code>, the “Full physical chemical” profile) is comprehensive, hence the wide table. For plotting we usually only need a few columns, so ask for the <code class="docutils literal notranslate"><span class="pre">narrow</span></code> profile instead:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">phos_narrow</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_samples</span><span class="p">(</span>
+    <span class="n">monitoringLocationIdentifier</span><span class="o">=</span><span class="n">site</span><span class="p">,</span>
+    <span class="n">characteristicUserSupplied</span><span class="o">=</span><span class="n">user_char</span><span class="p">,</span>
+    <span class="n">profile</span><span class="o">=</span><span class="s2">"narrow"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'narrow' profile -&gt; </span><span class="si">{</span><span class="n">phos_narrow</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> columns"</span><span class="p">)</span>
+<span class="n">phos_narrow</span><span class="p">[[</span><span class="s2">"Activity_StartDateTime"</span><span class="p">,</span> <span class="s2">"Result_Measure"</span><span class="p">,</span> <span class="s2">"Result_MeasureUnit"</span><span class="p">]]</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_4038/784441668.py:1: DeprecationWarning: The &#39;characteristicUserSupplied&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;characteristic_user_supplied&#39; instead.
+  phos_narrow, _ = waterdata.get_samples(
+/tmp/ipykernel_4038/784441668.py:1: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  phos_narrow, _ = waterdata.get_samples(
+</pre></div></div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&#39;narrow&#39; profile -&gt; 65 columns
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Activity_StartDateTime</th>
+      <th>Result_Measure</th>
+      <th>Result_MeasureUnit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1969-07-30 18:30:00+00:00</td>
+      <td>0.65</td>
+      <td>mg/L</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1969-08-06 16:50:00+00:00</td>
+      <td>0.49</td>
+      <td>mg/L</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1969-08-20 15:15:00+00:00</td>
+      <td>1.80</td>
+      <td>mg/L</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>1969-09-03 17:37:00+00:00</td>
+      <td>2.30</td>
+      <td>mg/L</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>1969-09-18 16:40:00+00:00</td>
+      <td>2.40</td>
+      <td>mg/L</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">phos_narrow</span><span class="p">[</span><span class="s2">"Activity_StartDateTime"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">phos_narrow</span><span class="p">[</span><span class="s2">"Result_Measure"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">user_char</span><span class="p">,</span> <span class="n">wrap</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">phos_narrow</span><span class="p">[</span><span class="s2">"Location_Name"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">autofmt_xdate</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/examples_USGS_WaterData_DiscreteSamples_Examples_8_0.png" src="../_images/examples_USGS_WaterData_DiscreteSamples_Examples_8_0.png" />
+</div>
+</div>
+</section>
+<section id="Return-data-types">
+<h2>Return data types<a class="headerlink" href="#Return-data-types" title="Link to this heading"></a></h2>
+<p>Two arguments control what comes back: <code class="docutils literal notranslate"><span class="pre">service</span></code> defines the <em>kind</em> of data and <code class="docutils literal notranslate"><span class="pre">profile</span></code> defines which columns of that kind are returned. <code class="docutils literal notranslate"><span class="pre">PROFILE_LOOKUP</span></code> lists the valid combinations:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">PROFILE_LOOKUP</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+{&#39;activities&#39;: [&#39;sampact&#39;, &#39;actmetric&#39;, &#39;actgroup&#39;, &#39;count&#39;],
+ &#39;locations&#39;: [&#39;site&#39;, &#39;count&#39;],
+ &#39;organizations&#39;: [&#39;organization&#39;, &#39;count&#39;],
+ &#39;projects&#39;: [&#39;project&#39;, &#39;projectmonitoringlocationweight&#39;],
+ &#39;results&#39;: [&#39;fullphyschem&#39;,
+  &#39;basicphyschem&#39;,
+  &#39;fullbio&#39;,
+  &#39;basicbio&#39;,
+  &#39;narrow&#39;,
+  &#39;resultdetectionquantitationlimit&#39;,
+  &#39;labsampleprep&#39;,
+  &#39;count&#39;]}
+</pre></div></div>
+</div>
+</section>
+<section id="Geographic-filters">
+<h2>Geographic filters<a class="headerlink" href="#Geographic-filters" title="Link to this heading"></a></h2>
+<p>Often you don’t know a site number but you do have an area of interest. Below we keep the queries lightweight by setting <code class="docutils literal notranslate"><span class="pre">service=&quot;locations&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">profile=&quot;site&quot;</span></code> (which returns the locations that have data and omits the result values) and filter on our phosphorus characteristic.</p>
+<section id="Bounding-box">
+<h3>Bounding box<a class="headerlink" href="#Bounding-box" title="Link to this heading"></a></h3>
+<p>A bounding box is <code class="docutils literal notranslate"><span class="pre">[west,</span> <span class="pre">south,</span> <span class="pre">east,</span> <span class="pre">north]</span></code> (longitudes then latitudes):</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">bbox</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">90.8</span><span class="p">,</span> <span class="mf">44.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">89.9</span><span class="p">,</span> <span class="mf">45.0</span><span class="p">]</span>
+<span class="n">bbox_sites</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_samples</span><span class="p">(</span>
+    <span class="n">boundingBox</span><span class="o">=</span><span class="n">bbox</span><span class="p">,</span>
+    <span class="n">characteristicUserSupplied</span><span class="o">=</span><span class="n">user_char</span><span class="p">,</span>
+    <span class="n">service</span><span class="o">=</span><span class="s2">"locations"</span><span class="p">,</span>
+    <span class="n">profile</span><span class="o">=</span><span class="s2">"site"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">map_sites</span><span class="p">(</span><span class="n">bbox_sites</span><span class="p">,</span> <span class="s2">"Phosphorus sites in bounding box"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_4038/4134191907.py:2: DeprecationWarning: The &#39;characteristicUserSupplied&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;characteristic_user_supplied&#39; instead.
+  bbox_sites, _ = waterdata.get_samples(
+/tmp/ipykernel_4038/4134191907.py:2: DeprecationWarning: The &#39;boundingBox&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;bbox&#39; instead.
+  bbox_sites, _ = waterdata.get_samples(
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">ReadTimeout</span>                               Traceback (most recent call last)
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpx2/_transports/default.py:95</span>, in <span class="ansi-cyan-fg">map_httpcore_exceptions</span><span class="ansi-blue-fg">()</span>
+<span class="ansi-green-fg">     94</span> <span class="ansi-bold" style="color: rgb(0,135,0)">try</span>:
+<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">95</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">yield</span>
+<span class="ansi-green-fg">     96</span> <span class="ansi-bold" style="color: rgb(0,135,0)">except</span> <span class="ansi-bold" style="color: rgb(215,95,95)">Exception</span> <span class="ansi-bold" style="color: rgb(0,135,0)">as</span> exc:
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpx2/_transports/default.py:246</span>, in <span class="ansi-cyan-fg">HTTPTransport.handle_request</span><span class="ansi-blue-fg">(self, request)</span>
+<span class="ansi-green-fg">    245</span> <span class="ansi-bold" style="color: rgb(0,135,0)">with</span> map_httpcore_exceptions():
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">246</span>     resp = <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_pool</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">handle_request</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">req</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">    248</span> <span class="ansi-bold" style="color: rgb(0,135,0)">assert</span> <span style="color: rgb(0,135,0)">isinstance</span>(resp.stream, Iterable)
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpcore2/_sync/connection_pool.py:251</span>, in <span class="ansi-cyan-fg">ConnectionPool.handle_request</span><span class="ansi-blue-fg">(self, request)</span>
+<span class="ansi-green-fg">    250</span>     <span style="color: rgb(0,135,0)">self</span>._close_connections(closing)
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">251</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> exc <span class="ansi-bold" style="color: rgb(0,135,0)">from</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-bold" style="color: rgb(0,135,0)">None</span>
+<span class="ansi-green-fg">    253</span> <span style="color: rgb(95,135,135)"># Return the response. Note that in this case we still have to manage</span>
+<span class="ansi-green-fg">    254</span> <span style="color: rgb(95,135,135)"># the point at which the response is closed.</span>
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpcore2/_sync/connection_pool.py:233</span>, in <span class="ansi-cyan-fg">ConnectionPool.handle_request</span><span class="ansi-blue-fg">(self, request)</span>
+<span class="ansi-green-fg">    231</span> <span class="ansi-bold" style="color: rgb(0,135,0)">try</span>:
+<span class="ansi-green-fg">    232</span>     <span style="color: rgb(95,135,135)"># Send the request on the assigned connection.</span>
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">233</span>     response = <span class="ansi-black-fg ansi-yellow-bg">connection</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">handle_request</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">pool_request</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">request</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">    234</span> <span class="ansi-bold" style="color: rgb(0,135,0)">except</span> ConnectionNotAvailable:
+<span class="ansi-green-fg">    235</span>     <span style="color: rgb(95,135,135)"># In some cases a connection may initially be available to</span>
+<span class="ansi-green-fg">    236</span>     <span style="color: rgb(95,135,135)"># handle a request, but then become unavailable.</span>
+<span class="ansi-green-fg">    237</span>     <span style="color: rgb(95,135,135)">#</span>
+<span class="ansi-green-fg">    238</span>     <span style="color: rgb(95,135,135)"># In this case we clear the connection and try again.</span>
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpcore2/_sync/connection.py:98</span>, in <span class="ansi-cyan-fg">HTTPConnection.handle_request</span><span class="ansi-blue-fg">(self, request)</span>
+<span class="ansi-green-fg">     96</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> exc
+<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">98</span> <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_connection</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">handle_request</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">request</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpcore2/_sync/http11.py:131</span>, in <span class="ansi-cyan-fg">HTTP11Connection.handle_request</span><span class="ansi-blue-fg">(self, request)</span>
+<span class="ansi-green-fg">    130</span>         <span style="color: rgb(0,135,0)">self</span>._response_closed()
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">131</span> <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> exc
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpcore2/_sync/http11.py:103</span>, in <span class="ansi-cyan-fg">HTTP11Connection.handle_request</span><span class="ansi-blue-fg">(self, request)</span>
+<span class="ansi-green-fg">     96</span> <span class="ansi-bold" style="color: rgb(0,135,0)">with</span> Trace(<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">receive_response_headers</span><span class="ansi-yellow-fg">&#34;</span>, logger, request, kwargs) <span class="ansi-bold" style="color: rgb(0,135,0)">as</span> trace:
+<span class="ansi-green-fg">     97</span>     (
+<span class="ansi-green-fg">     98</span>         http_version,
+<span class="ansi-green-fg">     99</span>         status,
+<span class="ansi-green-fg">    100</span>         reason_phrase,
+<span class="ansi-green-fg">    101</span>         headers,
+<span class="ansi-green-fg">    102</span>         trailing_data,
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">103</span>     ) = <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_receive_response_headers</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">*</span><span class="ansi-black-fg ansi-yellow-bg">*</span><span class="ansi-black-fg ansi-yellow-bg">kwargs</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">    104</span>     trace.return_value = (
+<span class="ansi-green-fg">    105</span>         http_version,
+<span class="ansi-green-fg">    106</span>         status,
+<span class="ansi-green-fg">    107</span>         reason_phrase,
+<span class="ansi-green-fg">    108</span>         headers,
+<span class="ansi-green-fg">    109</span>     )
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpcore2/_sync/http11.py:173</span>, in <span class="ansi-cyan-fg">HTTP11Connection._receive_response_headers</span><span class="ansi-blue-fg">(self, request)</span>
+<span class="ansi-green-fg">    172</span> <span class="ansi-bold" style="color: rgb(0,135,0)">while</span> <span class="ansi-bold" style="color: rgb(0,135,0)">True</span>:
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">173</span>     event = <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_receive_event</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">timeout</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">timeout</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">    174</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span style="color: rgb(0,135,0)">isinstance</span>(event, h11.Response):
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpcore2/_sync/http11.py:206</span>, in <span class="ansi-cyan-fg">HTTP11Connection._receive_event</span><span class="ansi-blue-fg">(self, timeout)</span>
+<span class="ansi-green-fg">    205</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> event <span class="ansi-bold" style="color: rgb(175,0,255)">is</span> h11.NEED_DATA:
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">206</span>     data = <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_network_stream</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">read</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">READ_NUM_BYTES</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">timeout</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">timeout</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">    208</span>     <span style="color: rgb(95,135,135)"># If we feed this case through h11 we&#39;ll raise an exception like:</span>
+<span class="ansi-green-fg">    209</span>     <span style="color: rgb(95,135,135)">#</span>
+<span class="ansi-green-fg">    210</span>     <span style="color: rgb(95,135,135)">#     httpcore2.RemoteProtocolError: can&#39;t handle event type</span>
+<span class="ansi-green-fg">   (...)</span><span class="ansi-green-fg">    214</span>     <span style="color: rgb(95,135,135)"># perspective. Instead we handle this case distinctly and treat</span>
+<span class="ansi-green-fg">    215</span>     <span style="color: rgb(95,135,135)"># it as a ConnectError.</span>
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpcore2/_backends/sync.py:126</span>, in <span class="ansi-cyan-fg">SyncStream.read</span><span class="ansi-blue-fg">(self, max_bytes, timeout)</span>
+<span class="ansi-green-fg">    125</span> exc_map: ExceptionMapping = {socket.timeout: ReadTimeout, <span class="ansi-bold" style="color: rgb(215,95,95)">OSError</span>: ReadError}
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">126</span> <span class="ansi-bold" style="color: rgb(0,135,0)">with</span> map_exceptions(exc_map):
+<span class="ansi-green-fg">    127</span>     <span style="color: rgb(0,135,0)">self</span>._sock.settimeout(timeout)
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py:162</span>, in <span class="ansi-cyan-fg">_GeneratorContextManager.__exit__</span><span class="ansi-blue-fg">(self, typ, value, traceback)</span>
+<span class="ansi-green-fg">    161</span> <span class="ansi-bold" style="color: rgb(0,135,0)">try</span>:
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">162</span>     <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">gen</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">throw</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">value</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">    163</span> <span class="ansi-bold" style="color: rgb(0,135,0)">except</span> <span class="ansi-bold" style="color: rgb(215,95,95)">StopIteration</span> <span class="ansi-bold" style="color: rgb(0,135,0)">as</span> exc:
+<span class="ansi-green-fg">    164</span>     <span style="color: rgb(95,135,135)"># Suppress StopIteration *unless* it&#39;s the same exception that</span>
+<span class="ansi-green-fg">    165</span>     <span style="color: rgb(95,135,135)"># was passed to throw().  This prevents a StopIteration</span>
+<span class="ansi-green-fg">    166</span>     <span style="color: rgb(95,135,135)"># raised inside the &#34;with&#34; statement from being suppressed.</span>
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpcore2/_exceptions.py:16</span>, in <span class="ansi-cyan-fg">map_exceptions</span><span class="ansi-blue-fg">(map)</span>
+<span class="ansi-green-fg">     15</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span style="color: rgb(0,135,0)">isinstance</span>(exc, from_exc):
+<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">16</span>         <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> to_exc(exc) <span class="ansi-bold" style="color: rgb(0,135,0)">from</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-blue-intense-fg ansi-bold">exc</span>
+<span class="ansi-green-fg">     17</span> <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span>
+
+<span class="ansi-red-fg">ReadTimeout</span>: The read operation timed out
+
+The above exception was the direct cause of the following exception:
+
+<span class="ansi-red-fg">ReadTimeout</span>                               Traceback (most recent call last)
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/dataretrieval/transport/http.py:96</span>, in <span class="ansi-cyan-fg">get</span><span class="ansi-blue-fg">(url, **kwargs)</span>
+<span class="ansi-green-fg">     95</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">with</span> httpx2.Client(**client_options) <span class="ansi-bold" style="color: rgb(0,135,0)">as</span> client:
+<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">96</span>         <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> <span class="ansi-black-fg ansi-yellow-bg">client</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">get</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">url</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">*</span><span class="ansi-black-fg ansi-yellow-bg">*</span><span class="ansi-black-fg ansi-yellow-bg">kwargs</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">     97</span> <span class="ansi-bold" style="color: rgb(0,135,0)">except</span> httpx2.TransportError <span class="ansi-bold" style="color: rgb(0,135,0)">as</span> exc:
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpx2/_client.py:1122</span>, in <span class="ansi-cyan-fg">Client.get</span><span class="ansi-blue-fg">(self, url, params, headers, cookies, auth, follow_redirects, timeout, extensions)</span>
+<span class="ansi-green-fg">   1117</span> <span class="ansi-yellow-fg">&#34;&#34;&#34;</span>
+<span class="ansi-green-fg">   1118</span> <span class="ansi-yellow-fg">Send a `GET` request.</span>
+<span class="ansi-green-fg">   1119</span>
+<span class="ansi-green-fg">   1120</span> <span class="ansi-yellow-fg">**Parameters**: See `httpx2.request`.</span>
+<span class="ansi-green-fg">   1121</span> <span class="ansi-yellow-fg">&#34;&#34;&#34;</span>
+<span class="ansi-green-fg">-&gt; </span><span class="ansi-green-fg">1122</span> <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">request</span><span class="ansi-black-fg ansi-yellow-bg">(</span>
+<span class="ansi-green-fg">   1123</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">&#34;</span><span class="ansi-black-fg ansi-yellow-bg">GET</span><span class="ansi-black-fg ansi-yellow-bg">&#34;</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">   1124</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">url</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">   1125</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">params</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">params</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">   1126</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">headers</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">headers</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">   1127</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">cookies</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">cookies</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">   1128</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">auth</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">auth</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">   1129</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">follow_redirects</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">follow_redirects</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">   1130</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">timeout</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">timeout</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">   1131</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">extensions</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">extensions</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">   1132</span> <span class="ansi-black-fg ansi-yellow-bg">)</span>
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpx2/_client.py:803</span>, in <span class="ansi-cyan-fg">Client.request</span><span class="ansi-blue-fg">(self, method, url, content, data, files, json, params, headers, cookies, auth, follow_redirects, timeout, extensions)</span>
+<span class="ansi-green-fg">    790</span> request = <span style="color: rgb(0,135,0)">self</span>.build_request(
+<span class="ansi-green-fg">    791</span>     method=method,
+<span class="ansi-green-fg">    792</span>     url=url,
+<span class="ansi-green-fg">   (...)</span><span class="ansi-green-fg">    801</span>     extensions=extensions,
+<span class="ansi-green-fg">    802</span> )
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">803</span> <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">send</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">request</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">auth</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">auth</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">follow_redirects</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">follow_redirects</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpx2/_client.py:986</span>, in <span class="ansi-cyan-fg">Client.send</span><span class="ansi-blue-fg">(self, request, stream, auth, follow_redirects)</span>
+<span class="ansi-green-fg">    984</span> auth = <span style="color: rgb(0,135,0)">self</span>._build_request_auth(request, auth)
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">986</span> response = <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_send_handling_auth</span><span class="ansi-black-fg ansi-yellow-bg">(</span>
+<span class="ansi-green-fg">    987</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">request</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">    988</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">auth</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">auth</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">    989</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">follow_redirects</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">follow_redirects</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">    990</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">history</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">[</span><span class="ansi-black-fg ansi-yellow-bg">]</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">    991</span> <span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">    992</span> <span class="ansi-bold" style="color: rgb(0,135,0)">try</span>:
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpx2/_client.py:1014</span>, in <span class="ansi-cyan-fg">Client._send_handling_auth</span><span class="ansi-blue-fg">(self, request, auth, follow_redirects, history)</span>
+<span class="ansi-green-fg">   1013</span> <span class="ansi-bold" style="color: rgb(0,135,0)">while</span> <span class="ansi-bold" style="color: rgb(0,135,0)">True</span>:
+<span class="ansi-green-fg">-&gt; </span><span class="ansi-green-fg">1014</span>     response = <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_send_handling_redirects</span><span class="ansi-black-fg ansi-yellow-bg">(</span>
+<span class="ansi-green-fg">   1015</span> <span class="ansi-black-fg ansi-yellow-bg">        </span><span class="ansi-black-fg ansi-yellow-bg">request</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">   1016</span> <span class="ansi-black-fg ansi-yellow-bg">        </span><span class="ansi-black-fg ansi-yellow-bg">follow_redirects</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">follow_redirects</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">   1017</span> <span class="ansi-black-fg ansi-yellow-bg">        </span><span class="ansi-black-fg ansi-yellow-bg">history</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">history</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">   1018</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">   1019</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">try</span>:
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpx2/_client.py:1049</span>, in <span class="ansi-cyan-fg">Client._send_handling_redirects</span><span class="ansi-blue-fg">(self, request, follow_redirects, history)</span>
+<span class="ansi-green-fg">   1047</span>     hook(request)
+<span class="ansi-green-fg">-&gt; </span><span class="ansi-green-fg">1049</span> response = <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">_send_single_request</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">request</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">   1050</span> <span class="ansi-bold" style="color: rgb(0,135,0)">try</span>:
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpx2/_client.py:1082</span>, in <span class="ansi-cyan-fg">Client._send_single_request</span><span class="ansi-blue-fg">(self, request)</span>
+<span class="ansi-green-fg">   1081</span> <span class="ansi-bold" style="color: rgb(0,135,0)">with</span> request_context(request=request):
+<span class="ansi-green-fg">-&gt; </span><span class="ansi-green-fg">1082</span>     response = <span class="ansi-black-fg ansi-yellow-bg">transport</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">handle_request</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">request</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">   1084</span> <span class="ansi-bold" style="color: rgb(0,135,0)">assert</span> <span style="color: rgb(0,135,0)">isinstance</span>(response.stream, SyncByteStream)
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpx2/_transports/default.py:245</span>, in <span class="ansi-cyan-fg">HTTPTransport.handle_request</span><span class="ansi-blue-fg">(self, request)</span>
+<span class="ansi-green-fg">    233</span> req = httpcore2.Request(
+<span class="ansi-green-fg">    234</span>     method=request.method,
+<span class="ansi-green-fg">    235</span>     url=httpcore2.URL(
+<span class="ansi-green-fg">   (...)</span><span class="ansi-green-fg">    243</span>     extensions=request.extensions,
+<span class="ansi-green-fg">    244</span> )
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">245</span> <span class="ansi-bold" style="color: rgb(0,135,0)">with</span> map_httpcore_exceptions():
+<span class="ansi-green-fg">    246</span>     resp = <span style="color: rgb(0,135,0)">self</span>._pool.handle_request(req)
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/contextlib.py:162</span>, in <span class="ansi-cyan-fg">_GeneratorContextManager.__exit__</span><span class="ansi-blue-fg">(self, typ, value, traceback)</span>
+<span class="ansi-green-fg">    161</span> <span class="ansi-bold" style="color: rgb(0,135,0)">try</span>:
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">162</span>     <span class="ansi-black-fg ansi-yellow-bg">self</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">gen</span><span class="ansi-black-fg ansi-yellow-bg">.</span><span class="ansi-black-fg ansi-yellow-bg">throw</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">value</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">    163</span> <span class="ansi-bold" style="color: rgb(0,135,0)">except</span> <span class="ansi-bold" style="color: rgb(215,95,95)">StopIteration</span> <span class="ansi-bold" style="color: rgb(0,135,0)">as</span> exc:
+<span class="ansi-green-fg">    164</span>     <span style="color: rgb(95,135,135)"># Suppress StopIteration *unless* it&#39;s the same exception that</span>
+<span class="ansi-green-fg">    165</span>     <span style="color: rgb(95,135,135)"># was passed to throw().  This prevents a StopIteration</span>
+<span class="ansi-green-fg">    166</span>     <span style="color: rgb(95,135,135)"># raised inside the &#34;with&#34; statement from being suppressed.</span>
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/httpx2/_transports/default.py:112</span>, in <span class="ansi-cyan-fg">map_httpcore_exceptions</span><span class="ansi-blue-fg">()</span>
+<span class="ansi-green-fg">    111</span> message = <span style="color: rgb(0,135,0)">str</span>(exc)
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">112</span> <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> mapped_exc(message) <span class="ansi-bold" style="color: rgb(0,135,0)">from</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-blue-intense-fg ansi-bold">exc</span>
+
+<span class="ansi-red-fg">ReadTimeout</span>: The read operation timed out
+
+The above exception was the direct cause of the following exception:
+
+<span class="ansi-red-fg">NetworkError</span>                              Traceback (most recent call last)
+<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[7]</span><span class="ansi-green-fg">, line 2</span>
+<span class="ansi-green-fg">      1</span> bbox = [-<span class="ansi-green-fg">90.8</span>, <span class="ansi-green-fg">44.2</span>, -<span class="ansi-green-fg">89.9</span>, <span class="ansi-green-fg">45.0</span>]
+<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">2</span> bbox_sites, _ = waterdata.get_samples(
+<span class="ansi-green-fg">      3</span>     boundingBox=bbox,
+<span class="ansi-green-fg">      4</span>     characteristicUserSupplied=user_char,
+<span class="ansi-green-fg">      5</span>     service=<span class="ansi-yellow-fg">&#34;locations&#34;</span>,
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/dataretrieval/waterdata/utils.py:357</span>, in <span class="ansi-cyan-fg">_accept_legacy_kwargs.&lt;locals&gt;.decorator.&lt;locals&gt;.wrapper</span><span class="ansi-blue-fg">(*args, **kwargs)</span>
+<span class="ansi-green-fg">    349</span>     warn_deprecated(
+<span class="ansi-green-fg">    350</span>         <span class="ansi-yellow-fg">f</span><span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">The </span><span class="ansi-bold" style="color: rgb(175,95,135)">{</span>old_name<span class="ansi-bold" style="color: rgb(175,95,135)">!r}</span><span class="ansi-yellow-fg"> argument</span><span class="ansi-yellow-fg">&#34;</span>,
+<span class="ansi-green-fg">    351</span>         replacement=<span style="color: rgb(0,135,0)">repr</span>(new_name),
+<span class="ansi-green-fg">   (...)</span><span class="ansi-green-fg">    354</span>         stacklevel=<span class="ansi-green-fg">2</span>,
+<span class="ansi-green-fg">    355</span>     )
+<span class="ansi-green-fg">    356</span>     kwargs[new_name] = kwargs.pop(old_name)
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">357</span> <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> <span class="ansi-black-fg ansi-yellow-bg">func</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">*</span><span class="ansi-black-fg ansi-yellow-bg">args</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">*</span><span class="ansi-black-fg ansi-yellow-bg">*</span><span class="ansi-black-fg ansi-yellow-bg">kwargs</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/dataretrieval/waterdata/samples.py:364</span>, in <span class="ansi-cyan-fg">get_samples</span><span class="ansi-blue-fg">(ssl_check, service, profile, activity_media_name, activity_start_date_lower, activity_start_date_upper, activity_type_code, characteristic_group, characteristic, characteristic_user_supplied, bbox, country_code, state_code, county_code, site_type_code, site_type_name, usgs_pcode, hydrologic_unit, monitoring_location_id, organization_id, point_location_latitude, point_location_longitude, point_location_within_miles, project_id, record_identifier_user_supplied)</span>
+<span class="ansi-green-fg">    360</span>     params[<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">boundingBox</span><span class="ansi-yellow-fg">&#34;</span>] = to_str(params[<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">boundingBox</span><span class="ansi-yellow-fg">&#34;</span>])
+<span class="ansi-green-fg">    362</span> url = <span class="ansi-yellow-fg">f</span><span class="ansi-yellow-fg">&#34;</span><span class="ansi-bold" style="color: rgb(175,95,135)">{</span>samples_url()<span class="ansi-bold" style="color: rgb(175,95,135)">}</span><span class="ansi-yellow-fg">/</span><span class="ansi-bold" style="color: rgb(175,95,135)">{</span>service<span class="ansi-bold" style="color: rgb(175,95,135)">}</span><span class="ansi-yellow-fg">/</span><span class="ansi-bold" style="color: rgb(175,95,135)">{</span>profile<span class="ansi-bold" style="color: rgb(175,95,135)">}</span><span class="ansi-yellow-fg">&#34;</span>
+<span class="ansi-green-fg">--&gt; </span><span class="ansi-green-fg">364</span> df, response = <span class="ansi-black-fg ansi-yellow-bg">_get_samples_csv</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">url</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">params</span><span class="ansi-black-fg ansi-yellow-bg">,</span><span class="ansi-black-fg ansi-yellow-bg"> </span><span class="ansi-black-fg ansi-yellow-bg">ssl_check</span><span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">    365</span> df = _attach_datetime_columns(df)
+<span class="ansi-green-fg">    367</span> <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> df, BaseMetadata(response)
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/dataretrieval/waterdata/samples.py:94</span>, in <span class="ansi-cyan-fg">_get_samples_csv</span><span class="ansi-blue-fg">(url, params, ssl_check)</span>
+<span class="ansi-green-fg">     86</span> <span class="ansi-yellow-fg">&#34;&#34;&#34;Issue a Samples CSV request and parse the body into a DataFrame.</span>
+<span class="ansi-green-fg">     87</span>
+<span class="ansi-green-fg">     88</span> <span class="ansi-yellow-fg">Shared final step for the Samples getters: sends the GET with the standard</span>
+<span class="ansi-green-fg">   (...)</span><span class="ansi-green-fg">     91</span> <span class="ansi-yellow-fg">the response as metadata and applies any per-getter post-step.</span>
+<span class="ansi-green-fg">     92</span> <span class="ansi-yellow-fg">&#34;&#34;&#34;</span>
+<span class="ansi-green-fg">     93</span> logger.debug(<span class="ansi-yellow-fg">&#34;</span><span class="ansi-yellow-fg">Request: </span><span class="ansi-bold" style="color: rgb(175,95,135)">%s</span><span class="ansi-yellow-fg">&#34;</span>, httpx2.URL(url).copy_merge_params(params))
+<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">94</span> response = <span class="ansi-black-fg ansi-yellow-bg">_get</span><span class="ansi-black-fg ansi-yellow-bg">(</span>
+<span class="ansi-green-fg">     95</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">url</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">     96</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">params</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">params</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">     97</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">verify</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">ssl_check</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">     98</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">headers</span><span class="ansi-black-fg ansi-yellow-bg">=</span><span class="ansi-black-fg ansi-yellow-bg">_default_headers</span><span class="ansi-black-fg ansi-yellow-bg">(</span><span class="ansi-black-fg ansi-yellow-bg">url</span><span class="ansi-black-fg ansi-yellow-bg">)</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">     99</span> <span class="ansi-black-fg ansi-yellow-bg">    </span><span class="ansi-black-fg ansi-yellow-bg">*</span><span class="ansi-black-fg ansi-yellow-bg">*</span><span class="ansi-black-fg ansi-yellow-bg">HTTPX_DEFAULTS</span><span class="ansi-black-fg ansi-yellow-bg">,</span>
+<span class="ansi-green-fg">    100</span> <span class="ansi-black-fg ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">    101</span> _raise_for_non_200(response)
+<span class="ansi-green-fg">    102</span> df = read_code_csv(response.text)
+
+<span class="ansi-cyan-fg">File </span><span class="ansi-green-fg">/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/dataretrieval/transport/http.py:98</span>, in <span class="ansi-cyan-fg">get</span><span class="ansi-blue-fg">(url, **kwargs)</span>
+<span class="ansi-green-fg">     96</span>         <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> client.get(url, **kwargs)
+<span class="ansi-green-fg">     97</span> <span class="ansi-bold" style="color: rgb(0,135,0)">except</span> httpx2.TransportError <span class="ansi-bold" style="color: rgb(0,135,0)">as</span> exc:
+<span class="ansi-green-fg">---&gt; </span><span class="ansi-green-fg">98</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> network_error(url, exc) <span class="ansi-bold" style="color: rgb(0,135,0)">from</span><span style="color: rgb(188,188,188)"> </span><span class="ansi-blue-intense-fg ansi-bold">exc</span>
+
+<span class="ansi-red-fg">NetworkError</span>: Could not reach the service at https://api.waterdata.usgs.gov/samples-data/locations/site: The read operation timed out
+</pre></div></div>
+</div>
+</section>
+<section id="Hydrologic-unit-codes-(HUCs)">
+<h3>Hydrologic unit codes (HUCs)<a class="headerlink" href="#Hydrologic-unit-codes-(HUCs)" title="Link to this heading"></a></h3>
+<p>HUCs identify drainage areas; this filter accepts 2-, 4-, 6-, 8-, 10-, or 12-digit codes.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">huc_sites</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_samples</span><span class="p">(</span>
+    <span class="n">hydrologicUnit</span><span class="o">=</span><span class="s2">"070700"</span><span class="p">,</span>
+    <span class="n">characteristicUserSupplied</span><span class="o">=</span><span class="n">user_char</span><span class="p">,</span>
+    <span class="n">service</span><span class="o">=</span><span class="s2">"locations"</span><span class="p">,</span>
+    <span class="n">profile</span><span class="o">=</span><span class="s2">"site"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">map_sites</span><span class="p">(</span><span class="n">huc_sites</span><span class="p">,</span> <span class="s2">"Phosphorus sites in HUC 070700"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_4038/3301780226.py:1: DeprecationWarning: The &#39;characteristicUserSupplied&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;characteristic_user_supplied&#39; instead.
+  huc_sites, _ = waterdata.get_samples(
+/tmp/ipykernel_4038/3301780226.py:1: DeprecationWarning: The &#39;hydrologicUnit&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;hydrologic_unit&#39; instead.
+  huc_sites, _ = waterdata.get_samples(
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/examples_USGS_WaterData_DiscreteSamples_Examples_14_1.png" src="../_images/examples_USGS_WaterData_DiscreteSamples_Examples_14_1.png" />
+</div>
+</div>
+</section>
+<section id="Distance-from-a-point">
+<h3>Distance from a point<a class="headerlink" href="#Distance-from-a-point" title="Link to this heading"></a></h3>
+<p>Supply a latitude, longitude, and radius in miles:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">point_sites</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_samples</span><span class="p">(</span>
+    <span class="n">pointLocationLatitude</span><span class="o">=</span><span class="mf">43.074680</span><span class="p">,</span>
+    <span class="n">pointLocationLongitude</span><span class="o">=-</span><span class="mf">89.428054</span><span class="p">,</span>
+    <span class="n">pointLocationWithinMiles</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="n">characteristicUserSupplied</span><span class="o">=</span><span class="n">user_char</span><span class="p">,</span>
+    <span class="n">service</span><span class="o">=</span><span class="s2">"locations"</span><span class="p">,</span>
+    <span class="n">profile</span><span class="o">=</span><span class="s2">"site"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">map_sites</span><span class="p">(</span><span class="n">point_sites</span><span class="p">,</span> <span class="s2">"Phosphorus sites within 20 mi of Madison, WI"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_4038/937496630.py:1: DeprecationWarning: The &#39;characteristicUserSupplied&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;characteristic_user_supplied&#39; instead.
+  point_sites, _ = waterdata.get_samples(
+/tmp/ipykernel_4038/937496630.py:1: DeprecationWarning: The &#39;pointLocationLatitude&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;point_location_latitude&#39; instead.
+  point_sites, _ = waterdata.get_samples(
+/tmp/ipykernel_4038/937496630.py:1: DeprecationWarning: The &#39;pointLocationLongitude&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;point_location_longitude&#39; instead.
+  point_sites, _ = waterdata.get_samples(
+/tmp/ipykernel_4038/937496630.py:1: DeprecationWarning: The &#39;pointLocationWithinMiles&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;point_location_within_miles&#39; instead.
+  point_sites, _ = waterdata.get_samples(
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/examples_USGS_WaterData_DiscreteSamples_Examples_16_1.png" src="../_images/examples_USGS_WaterData_DiscreteSamples_Examples_16_1.png" />
+</div>
+</div>
+</section>
+<section id="County-FIPS">
+<h3>County FIPS<a class="headerlink" href="#County-FIPS" title="Link to this heading"></a></h3>
+<p>County FIPS codes take the form <code class="docutils literal notranslate"><span class="pre">US:SS:CCC</span></code>. Wisconsin’s state code is available from <code class="docutils literal notranslate"><span class="pre">dataretrieval.codes</span></code>, and Dane County’s full FIPS is <code class="docutils literal notranslate"><span class="pre">US:55:025</span></code>.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dataretrieval.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">states</span>
+
+<span class="n">wi</span> <span class="o">=</span> <span class="n">states</span><span class="o">.</span><span class="n">fips_codes</span><span class="p">[</span><span class="s2">"Wisconsin"</span><span class="p">]</span>  <span class="c1"># "55"</span>
+<span class="n">dane_county</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"US:</span><span class="si">{</span><span class="n">wi</span><span class="si">}</span><span class="s2">:025"</span>
+<span class="n">county_sites</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_samples</span><span class="p">(</span>
+    <span class="n">countyFips</span><span class="o">=</span><span class="n">dane_county</span><span class="p">,</span>
+    <span class="n">characteristicUserSupplied</span><span class="o">=</span><span class="n">user_char</span><span class="p">,</span>
+    <span class="n">service</span><span class="o">=</span><span class="s2">"locations"</span><span class="p">,</span>
+    <span class="n">profile</span><span class="o">=</span><span class="s2">"site"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">map_sites</span><span class="p">(</span><span class="n">county_sites</span><span class="p">,</span> <span class="s2">"Phosphorus sites in Dane County, WI"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_4038/1942246246.py:5: DeprecationWarning: The &#39;characteristicUserSupplied&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;characteristic_user_supplied&#39; instead.
+  county_sites, _ = waterdata.get_samples(
+/tmp/ipykernel_4038/1942246246.py:5: DeprecationWarning: The &#39;countyFips&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;county_code&#39; instead.
+  county_sites, _ = waterdata.get_samples(
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/examples_USGS_WaterData_DiscreteSamples_Examples_18_1.png" src="../_images/examples_USGS_WaterData_DiscreteSamples_Examples_18_1.png" />
+</div>
+</div>
+</section>
+<section id="State-FIPS">
+<h3>State FIPS<a class="headerlink" href="#State-FIPS" title="Link to this heading"></a></h3>
+<p>State FIPS codes take the form <code class="docutils literal notranslate"><span class="pre">US:SS</span></code>. A whole-state query can return a lot of sites, so here we also constrain the activity start date to October through November 2024 (see <em>Additional query parameters</em> below):</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[11]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">state_fip</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"US:</span><span class="si">{</span><span class="n">wi</span><span class="si">}</span><span class="s2">"</span>  <span class="c1"># "US:55"</span>
+<span class="n">state_sites_recent</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_samples</span><span class="p">(</span>
+    <span class="n">stateFips</span><span class="o">=</span><span class="n">state_fip</span><span class="p">,</span>
+    <span class="n">characteristicUserSupplied</span><span class="o">=</span><span class="n">user_char</span><span class="p">,</span>
+    <span class="n">service</span><span class="o">=</span><span class="s2">"locations"</span><span class="p">,</span>
+    <span class="n">activityStartDateLower</span><span class="o">=</span><span class="s2">"2024-10-01"</span><span class="p">,</span>
+    <span class="n">activityStartDateUpper</span><span class="o">=</span><span class="s2">"2024-11-30"</span><span class="p">,</span>
+    <span class="n">profile</span><span class="o">=</span><span class="s2">"site"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">map_sites</span><span class="p">(</span><span class="n">state_sites_recent</span><span class="p">,</span> <span class="s2">"WI phosphorus sites, Oct-Nov 2024"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_4038/2071568402.py:2: DeprecationWarning: The &#39;activityStartDateLower&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;activity_start_date_lower&#39; instead.
+  state_sites_recent, _ = waterdata.get_samples(
+/tmp/ipykernel_4038/2071568402.py:2: DeprecationWarning: The &#39;activityStartDateUpper&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;activity_start_date_upper&#39; instead.
+  state_sites_recent, _ = waterdata.get_samples(
+/tmp/ipykernel_4038/2071568402.py:2: DeprecationWarning: The &#39;characteristicUserSupplied&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;characteristic_user_supplied&#39; instead.
+  state_sites_recent, _ = waterdata.get_samples(
+/tmp/ipykernel_4038/2071568402.py:2: DeprecationWarning: The &#39;stateFips&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;state_code&#39; instead.
+  state_sites_recent, _ = waterdata.get_samples(
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/examples_USGS_WaterData_DiscreteSamples_Examples_20_1.png" src="../_images/examples_USGS_WaterData_DiscreteSamples_Examples_20_1.png" />
+</div>
+</div>
+</section>
+</section>
+<section id="Additional-query-parameters">
+<h2>Additional query parameters<a class="headerlink" href="#Additional-query-parameters" title="Link to this heading"></a></h2>
+<p>Several parameters narrow the results further. The allowable values for the categorical ones come from <code class="docutils literal notranslate"><span class="pre">get_codes</span></code>, which, like the other <code class="docutils literal notranslate"><span class="pre">waterdata</span></code> functions, returns a <code class="docutils literal notranslate"><span class="pre">(DataFrame,</span> <span class="pre">metadata)</span></code> tuple; we unpack it and keep the DataFrame.</p>
+<section id="siteTypeCode-/-siteTypeName">
+<h3><code class="docutils literal notranslate"><span class="pre">siteTypeCode</span></code> / <code class="docutils literal notranslate"><span class="pre">siteTypeName</span></code><a class="headerlink" href="#siteTypeCode-/-siteTypeName" title="Link to this heading"></a></h3>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">site_type_info</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_codes</span><span class="p">(</span><span class="n">code_service</span><span class="o">=</span><span class="s2">"sitetype"</span><span class="p">)</span>
+<span class="n">site_type_info</span><span class="p">[[</span><span class="s2">"typeCode"</span><span class="p">,</span> <span class="s2">"typeLongName"</span><span class="p">]]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>typeCode</th>
+      <th>typeLongName</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>GL</td>
+      <td>Glacier</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>WE</td>
+      <td>Wetland</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>LA</td>
+      <td>Land</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>LA-EX</td>
+      <td>Excavation</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>LA-OU</td>
+      <td>Outcrop</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>LA-PLY</td>
+      <td>Playa</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>LA-SNK</td>
+      <td>Sinkhole</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>LA-SH</td>
+      <td>Soil hole</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>LA-SR</td>
+      <td>Shore</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>LA-VOL</td>
+      <td>Volcanic vent</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+</section>
+<section id="activityMediaName">
+<h3><code class="docutils literal notranslate"><span class="pre">activityMediaName</span></code><a class="headerlink" href="#activityMediaName" title="Link to this heading"></a></h3>
+<p>The environmental medium that was sampled or analyzed:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[13]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">media</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_codes</span><span class="p">(</span><span class="n">code_service</span><span class="o">=</span><span class="s2">"samplemedia"</span><span class="p">)</span>
+<span class="n">media</span><span class="p">[</span><span class="s2">"activityMedia"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[13]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+[&#39;Air&#39;, &#39;Biological tissue&#39;, &#39;Other&#39;, &#39;Sediment&#39;, &#39;Soil&#39;, &#39;Water&#39;, nan]
+</pre></div></div>
+</div>
+</section>
+<section id="characteristicGroup">
+<h3><code class="docutils literal notranslate"><span class="pre">characteristicGroup</span></code><a class="headerlink" href="#characteristicGroup" title="Link to this heading"></a></h3>
+<p>A broad category describing the measurement (generally following the Water Quality Portal groups):</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[14]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">char_groups</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_codes</span><span class="p">(</span><span class="n">code_service</span><span class="o">=</span><span class="s2">"characteristicgroup"</span><span class="p">)</span>
+<span class="n">char_groups</span><span class="p">[</span><span class="s2">"characteristicGroup"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[14]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+[&#39;Biological&#39;,
+ &#39;Information&#39;,
+ &#39;Inorganics, Major, Metals&#39;,
+ &#39;Inorganics, Major, Non-metals&#39;,
+ &#39;Inorganics, Minor, Metals&#39;,
+ &#39;Inorganics, Minor, Non-metals&#39;,
+ &#39;Microbiological&#39;,
+ &#39;Nutrient&#39;,
+ &#39;Organics, Other&#39;,
+ &#39;Organics, PCBs&#39;,
+ &#39;Organics, Pesticide&#39;,
+ &#39;Organics, PFAS&#39;,
+ &#39;Physical&#39;,
+ &#39;Population/Community&#39;,
+ &#39;Radiochemical&#39;,
+ &#39;Sediment&#39;,
+ &#39;Stable Isotopes&#39;,
+ &#39;Toxicity&#39;]
+</pre></div></div>
+</div>
+</section>
+<section id="characteristic-and-usgsPCode">
+<h3><code class="docutils literal notranslate"><span class="pre">characteristic</span></code> and <code class="docutils literal notranslate"><span class="pre">usgsPCode</span></code><a class="headerlink" href="#characteristic-and-usgsPCode" title="Link to this heading"></a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">characteristics</span></code> table lists specific constituents along with their USGS parameter codes:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[15]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">characteristic_info</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_codes</span><span class="p">(</span><span class="n">code_service</span><span class="o">=</span><span class="s2">"characteristics"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"unique characteristic names:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">characteristic_info</span><span class="p">[</span><span class="s2">"characteristicName"</span><span class="p">]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">example USGS parameter codes:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">characteristic_info</span><span class="p">[</span><span class="s2">"parameterCode"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+unique characteristic names:
+[&#39;Hydroxy-amitriptyline, 10-&#39;, &#39;1,1,1,2-Tetrachloroethane&#39;, &#39;1,1,1-Trichloro-2-propanone&#39;, &#39;1,1,1-Trichloroethane&#39;, &#39;1,1,2,2-Tetrachloroethane&#39;]
+
+example USGS parameter codes:
+[&#39;67995&#39;, &#39;52417&#39;, &#39;62235&#39;, &#39;30089&#39;, &#39;77562&#39;]
+</pre></div></div>
+</div>
+</section>
+<section id="characteristicUserSupplied">
+<h3><code class="docutils literal notranslate"><span class="pre">characteristicUserSupplied</span></code><a class="headerlink" href="#characteristicUserSupplied" title="Link to this heading"></a></h3>
+<p>The USGS “observed property” is the detailed descriptor that replaces the old parameter name / pcode for discrete data. It is the value we filtered on above:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[16]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">observed</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_codes</span><span class="p">(</span><span class="n">code_service</span><span class="o">=</span><span class="s2">"observedproperty"</span><span class="p">)</span>
+<span class="n">observed</span><span class="p">[</span><span class="s2">"observedProperty"</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[16]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+[&#39;10-Hydroxy-amitriptyline, water, filtered, recoverable&#39;,
+ &#39;1,1,1,2-Tetrachloroethane, bed sediment (dry mass basis), recoverable&#39;,
+ &#39;1,1,1,2-Tetrachloroethane, soil (dry mass basis), recoverable&#39;,
+ &#39;1,1,1,2-Tetrachloroethane, water, unfiltered, recoverable&#39;,
+ &#39;1,1,1-Trichloro-2-propanone, water, filtered, recoverable&#39;]
+</pre></div></div>
+</div>
+<p>Other filters: <code class="docutils literal notranslate"><span class="pre">projectIdentifier</span></code> (needs prior project info), <code class="docutils literal notranslate"><span class="pre">recordIdentifierUserSupplied</span></code> (needs the supplier’s record id), and <code class="docutils literal notranslate"><span class="pre">activityStartDateLower</span></code> / <code class="docutils literal notranslate"><span class="pre">activityStartDateUpper</span></code> for date ranges (used above).</p>
+</section>
+</section>
+<section id="Data-discovery">
+<h2>Data discovery<a class="headerlink" href="#Data-discovery" title="Link to this heading"></a></h2>
+<p>Combining a geographic filter with site-type and characteristic filters lets you find candidate sites. For example, lakes in Dane County, WI that measured our phosphorus characteristic:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[17]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">county_lake_sites</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_samples</span><span class="p">(</span>
+    <span class="n">countyFips</span><span class="o">=</span><span class="n">dane_county</span><span class="p">,</span>
+    <span class="n">characteristicUserSupplied</span><span class="o">=</span><span class="n">user_char</span><span class="p">,</span>
+    <span class="n">siteTypeName</span><span class="o">=</span><span class="s2">"Lake, Reservoir, Impoundment"</span><span class="p">,</span>
+    <span class="n">service</span><span class="o">=</span><span class="s2">"locations"</span><span class="p">,</span>
+    <span class="n">profile</span><span class="o">=</span><span class="s2">"site"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">county_lake_sites</span><span class="p">)</span><span class="si">}</span><span class="s2"> lake sites measuring phosphorus in Dane County, WI"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_4038/3513897362.py:1: DeprecationWarning: The &#39;characteristicUserSupplied&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;characteristic_user_supplied&#39; instead.
+  county_lake_sites, _ = waterdata.get_samples(
+/tmp/ipykernel_4038/3513897362.py:1: DeprecationWarning: The &#39;countyFips&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;county_code&#39; instead.
+  county_lake_sites, _ = waterdata.get_samples(
+/tmp/ipykernel_4038/3513897362.py:1: DeprecationWarning: The &#39;siteTypeName&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;site_type_name&#39; instead.
+  county_lake_sites, _ = waterdata.get_samples(
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+18 lake sites measuring phosphorus in Dane County, WI
+</pre></div></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">get_samples_summary</span></code> accepts one site at a time, so we loop over the candidate sites to tally how much phosphorus data each has.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[18]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">loc_id</span> <span class="ow">in</span> <span class="n">county_lake_sites</span><span class="p">[</span><span class="s2">"Location_Identifier"</span><span class="p">]:</span>
+    <span class="n">avail</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">waterdata</span><span class="o">.</span><span class="n">get_samples_summary</span><span class="p">(</span><span class="n">monitoringLocationIdentifier</span><span class="o">=</span><span class="n">loc_id</span><span class="p">)</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">avail</span><span class="p">[</span><span class="n">avail</span><span class="p">[</span><span class="s2">"characteristicUserSupplied"</span><span class="p">]</span> <span class="o">==</span> <span class="n">user_char</span><span class="p">])</span>
+
+<span class="n">all_data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">all_data</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"resultCount"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)[</span>
+    <span class="p">[</span>
+        <span class="s2">"monitoringLocationIdentifier"</span><span class="p">,</span>
+        <span class="s2">"resultCount"</span><span class="p">,</span>
+        <span class="s2">"activityCount"</span><span class="p">,</span>
+        <span class="s2">"firstActivity"</span><span class="p">,</span>
+        <span class="s2">"mostRecentActivity"</span><span class="p">,</span>
+    <span class="p">]</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+/tmp/ipykernel_4038/2100374856.py:3: DeprecationWarning: The &#39;monitoringLocationIdentifier&#39; argument is deprecated and will be removed from `dataretrieval` in a future release; use &#39;monitoring_location_id&#39; instead.
+  avail, _ = waterdata.get_samples_summary(monitoringLocationIdentifier=loc_id)
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[18]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>monitoringLocationIdentifier</th>
+      <th>resultCount</th>
+      <th>activityCount</th>
+      <th>firstActivity</th>
+      <th>mostRecentActivity</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>13</th>
+      <td>USGS-430309089260701</td>
+      <td>159</td>
+      <td>159</td>
+      <td>1986-06-28</td>
+      <td>1995-04-07</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>USGS-054279449</td>
+      <td>96</td>
+      <td>96</td>
+      <td>1998-02-12</td>
+      <td>1998-08-23</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>USGS-430117089442701</td>
+      <td>49</td>
+      <td>49</td>
+      <td>1992-05-21</td>
+      <td>1993-09-24</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>USGS-430307089260200</td>
+      <td>49</td>
+      <td>49</td>
+      <td>1986-09-28</td>
+      <td>1988-04-05</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>USGS-430305089260600</td>
+      <td>32</td>
+      <td>32</td>
+      <td>1986-11-22</td>
+      <td>1987-12-08</td>
+    </tr>
+    <tr>
+      <th>0</th>
+      <td>USGS-05427946</td>
+      <td>12</td>
+      <td>12</td>
+      <td>1981-09-02</td>
+      <td>1982-08-12</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>USGS-054279485</td>
+      <td>12</td>
+      <td>12</td>
+      <td>1981-09-02</td>
+      <td>1982-08-12</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>USGS-05427949</td>
+      <td>12</td>
+      <td>12</td>
+      <td>1981-09-02</td>
+      <td>1982-08-12</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>USGS-430113089320101</td>
+      <td>6</td>
+      <td>6</td>
+      <td>1975-03-22</td>
+      <td>1976-05-31</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>USGS-430325089361601</td>
+      <td>5</td>
+      <td>5</td>
+      <td>1975-05-16</td>
+      <td>1976-05-19</td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>USGS-430349089361801</td>
+      <td>4</td>
+      <td>4</td>
+      <td>1975-05-16</td>
+      <td>1976-05-19</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>USGS-430100089320601</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1975-03-22</td>
+      <td>1975-03-22</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>USGS-430059089321401</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1975-03-22</td>
+      <td>1975-03-22</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>USGS-425750089143800</td>
+      <td>1</td>
+      <td>1</td>
+      <td>2007-07-02</td>
+      <td>2007-07-02</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>USGS-430106089315901</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1975-03-22</td>
+      <td>1975-03-22</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>USGS-430117089320701</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1975-03-22</td>
+      <td>1975-03-22</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>USGS-430321089360401</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1975-03-22</td>
+      <td>1975-03-22</td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>USGS-430347089360301</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1975-03-22</td>
+      <td>1975-03-22</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+<p>This summary helps narrow down which sites to request data from, whether you need sites with recent data, lots of data, or at least one measurement.</p>
+</section>
+<section id="More-help">
+<h2>More help<a class="headerlink" href="#More-help" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Documentation: <a class="reference external" href="https://doi-usgs.github.io/dataretrieval-python/">https://doi-usgs.github.io/dataretrieval-python/</a></p></li>
+<li><p>Samples API docs: <a class="reference external" href="https://api.waterdata.usgs.gov/samples-data/docs">https://api.waterdata.usgs.gov/samples-data/docs</a></p></li>
+<li><p>Equivalent R article: <a class="reference external" href="https://doi-usgs.github.io/dataRetrieval/articles/samples_data.html">Introducing read_waterdata_samples</a></p></li>
+<li><p>Issues / questions: <a class="reference external" href="https://github.com/DOI-USGS/dataretrieval-python/issues">https://github.com/DOI-USGS/dataretrieval-python/issues</a></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="USGS_WaterData_Introduction_Examples.html" class="btn btn-neutral float-left" title="Introduction to the USGS Water Data APIs" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="USGS_WaterData_DailyStatistics_Examples.html" class="btn btn-neutral float-right" title="Daily statistics: get_stats_por and get_stats_date_range" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright .</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
